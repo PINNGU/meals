@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Meals</title>
+<meta name="description" content="Tap a meal, get its shopping list.">
+<meta name="theme-color" content="#f1f4f2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f1f4f2; --card:#fff; --ink:#16251d; --soft:#56655d; --line:#d5ddd8;
+  --beet:#9b1b4d; --beet-soft:#f7e3ec; --night:#101a15;
+  --bar:68px; --safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,Roboto,sans-serif;
+  padding-bottom:calc(var(--bar) + var(--safe) + 16px);-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--beet);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+main{max-width:960px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 14px 0}
+h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--soft);font-size:15px;margin-top:4px}
+.actions{display:flex;gap:10px;margin:14px 0 16px}
+#shopping .sub{margin-bottom:16px}
+
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:650}
+.btn.main{background:var(--beet);border-color:var(--beet);color:#fff}
+.btn.danger{color:#a3161c;border-color:#e3b9bb}
+.btn.danger.solid{background:#a3161c;border-color:#a3161c;color:#fff}
+.actions .btn{flex:1;padding:0 8px}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;display:flex;flex-direction:column;padding:0;border:0;border-radius:16px;overflow:hidden;
+  background:var(--card);text-align:left;box-shadow:0 1px 2px rgba(16,26,21,.13);
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.label{padding:10px 12px 13px;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+.label .n{display:block}
+.n::first-letter{text-transform:uppercase}
+.label small{display:block;font-size:15px;font-weight:450;color:var(--soft);margin-top:2px}
+
+.pic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;overflow:hidden;flex:none;container-type:inline-size}
+.pic span{font-size:46cqw;line-height:1}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+.pic img.ok{opacity:1}
+.pic img.pack{object-fit:contain;background:#fff;padding:7%}
+.t0{background:#d8ecdc}.t1{background:#fbe9b7}.t2{background:#f6d6e0}.t3{background:#d3e6f1}.t4{background:#fbdcc4}.t5{background:#e3dff3}
+
+.tile::after{content:"";position:absolute;inset:0;background:var(--night);opacity:0;transition:opacity .15s;pointer-events:none}
+.tile.done::after{opacity:.78}
+.tick{position:absolute;z-index:1;left:0;right:0;top:0;aspect-ratio:1;display:grid;place-items:center;opacity:0;transition:opacity .15s;pointer-events:none}
+.tick svg{width:38%}
+.done .tick{opacity:1}
+.done .label{position:relative;z-index:1;color:#fff}
+.done .label small{color:#d3ddd7}
+
+.empty{text-align:center;padding:64px 20px;color:var(--soft)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.empty .btn{margin-top:18px;color:var(--ink)}
+
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
+nav div{display:flex;max-width:960px;margin:auto;height:var(--bar);padding:8px 14px;gap:8px}
+nav button{flex:1;border:0;border-radius:12px;background:none;font-weight:700;font-size:17px;color:var(--soft)}
+nav button[aria-current=page]{background:var(--beet-soft);color:var(--beet)}
+#badge{display:inline-block;min-width:24px;padding:0 7px;margin-left:6px;border-radius:12px;background:var(--beet);color:#fff;font-size:14px;line-height:24px}
+
+#toast{position:fixed;inset:auto 14px calc(var(--bar) + var(--safe) + 12px);width:auto;max-width:520px;margin:0 auto;border:0;border-radius:14px;
+  padding:6px 6px 6px 16px;background:var(--night);color:#fff}
+#toast:popover-open{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+#toast button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#2c3b33;color:#fff;font-weight:700}
+
+dialog{border:0;padding:0;color:inherit;background:var(--bg)}
+dialog::backdrop{background:rgba(16,26,21,.55)}
+dialog.full{width:100%;max-width:640px;height:100dvh;max-height:none;margin:0 auto;overflow-y:auto;overscroll-behavior:contain}
+dialog.sheet{width:100%;max-width:640px;margin:auto auto 0;border-radius:20px 20px 0 0;padding:22px 18px calc(18px + var(--safe))}
+.sheet h2{font-size:21px;margin-bottom:6px}
+.sheet .stack{display:grid;gap:10px;margin-top:16px}
+.top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top h2{font-size:20px}
+.body{padding:16px 14px 40px;display:grid;gap:22px}
+.body h3{font-size:18px;margin-bottom:8px}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--soft)}
+input[type=text],textarea{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px;font-weight:450;margin-top:4px}
+input::placeholder{color:#6d7a73}
+.head{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
+.photo{display:block;width:100%;padding:0;border:0;background:none;text-align:center;font-size:14px;font-weight:650;color:var(--beet)}
+.photo .pic{border-radius:14px;margin-bottom:5px}
+.head .stack{display:grid;gap:10px}
+.nut{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nut input{text-align:center;padding:0 4px;font-size:18px;font-weight:700}
+.nut input::placeholder{color:var(--ink);opacity:1}
+.hint{font-size:14px;color:var(--soft);margin-top:8px}
+.ing{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:10px}
+.ing .photo{font-size:13px;min-height:48px}
+.ing .photo .pic{border-radius:10px}
+.ing input[type=text]{margin:0}
+.ing .qty{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;margin-top:8px}
+.ing .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.sw{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600;font-size:15px}
+.sw input{appearance:none;width:46px;height:28px;margin:0;border-radius:14px;background:#84918a;position:relative;flex:none;transition:background .15s}
+.sw input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--beet)}
+.sw input:checked::before{transform:translateX(18px)}
+.link{min-height:48px;border:0;background:none;padding:0 6px;color:#a3161c;font-weight:600;font-size:15px}
+textarea{min-height:170px;padding:12px;font:14px/1.45 ui-monospace,monospace;resize:vertical}
+pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#importError{color:#a3161c;font-weight:600;margin-top:8px}
+.wide{width:100%}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <section id="meals">
+    <h1>Meals</h1>
+    <p class="sub">Tap to add to Shopping. Hold to edit.</p>
+    <div class="actions">
+      <button class="btn main" id="addMeal">Add meal</button>
+      <button class="btn" id="importMeal">Import meal</button>
+    </div>
+    <div class="grid" id="mealGrid"></div>
+  </section>
+  <section id="shopping" hidden>
+    <h1>Shopping</h1>
+    <p class="sub" id="shopCount"></p>
+    <div class="grid" id="shopGrid"></div>
+    <div class="empty" id="shopEmpty"><b>Nothing to buy</b>Tap a meal and its Lidl ingredients show up here.<br><button class="btn" id="goMeals">Go to Meals</button></div>
+  </section>
+</main>
+
+<nav aria-label="Screens"><div>
+  <button id="tabMeals" aria-current="page">Meals</button>
+  <button id="tabShopping">Shopping<span id="badge" hidden></span></button>
+</div></nav>
+
+<dialog class="full" id="editor" aria-labelledby="edTitle">
+  <div class="top"><h2 id="edTitle">Edit meal</h2><button class="btn main" id="edDone">Done</button></div>
+  <div class="body" id="edBody"></div>
+</dialog>
+
+<dialog class="full" id="importer" aria-labelledby="imTitle">
+  <div class="top"><h2 id="imTitle">Import meal</h2><button class="btn" id="imClose">Close</button></div>
+  <div class="body">
+    <div>
+      <label class="f" for="importText">Paste the JSON here</label>
+      <textarea id="importText" spellcheck="false" autocapitalize="off"></textarea>
+      <p id="importError" role="alert" hidden></p>
+      <button class="btn main wide" id="importGo" style="margin-top:10px">Import</button>
+    </div>
+    <div>
+      <h3>Get a recipe from any chat</h3>
+      <p class="hint" style="margin:0 0 10px">Copy this request, paste it into a chat and write the meal you want at the end. Then paste the answer above.</p>
+      <button class="btn wide" id="copyPrompt">Copy request for chat</button>
+    </div>
+    <div><h3>JSON format</h3><pre id="format"></pre>
+      <p class="hint">Only the name and ingredients are required. For several meals, put them in a list: [ {…}, {…} ]</p></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="photoSheet" aria-labelledby="phTitle">
+  <h2 id="phTitle">Photo</h2><p class="hint" id="phNote" style="margin:0"></p>
+  <div class="stack">
+    <button class="btn main" id="phCamera">Take a photo</button>
+    <button class="btn" id="phGallery">Choose from gallery</button>
+    <button class="btn danger" id="phRemove">Remove my photo</button>
+    <button class="btn" id="phCancel">Cancel</button>
+  </div>
+</dialog>
+<input type="file" accept="image/*" capture="environment" id="camera" hidden>
+<input type="file" accept="image/*" id="gallery" hidden>
+
+<dialog class="sheet" id="confirm" aria-labelledby="cfTitle">
+  <h2 id="cfTitle"></h2><p class="hint" style="margin:0">Items already on your shopping list stay there.</p>
+  <div class="stack"><button class="btn danger solid" id="cfYes">Delete meal</button><button class="btn" id="cfNo">Keep it</button></div>
+</dialog>
+
+<div id="toast" popover="manual" role="status"><span id="toastText"></span><button id="toastBtn">Undo</button></div>
+<datalist id="units"><option>g</option><option>kg</option><option>ml</option><option>l</option><option>kom</option><option>pakovanje</option><option>konzerva</option><option>flaša</option><option>tegla</option><option>kesica</option></datalist>
+
+<script>
+'use strict';
+/* ───────── STARTER DATA ───────── */
+const LIDL='https://www.lidl.rs/assets/gcp', WIKI='https://commons.wikimedia.org/wiki/Special:FilePath/';
+// Product photos taken from Lidl Srbija's own product feed. Any product with the same name uses the same photo.
+const PRODUCT_PHOTOS={
+  'pileći karabatak':LIDL+'ab4e8353539f4966bd252fd628b988cb.png',
+  'piletina':LIDL+'ff1c5f97e74b4a75a7ba32d093437ec2.png',
+  'crni luk':LIDL+'a815e1eca09b42e2abb60078d9ec961d.png',
+  'jaja':LIDL+'3a98bed331c1477f8026361450123787.png',
+  'mleko':LIDL+'f9897dc6e84c4cb6b63fd708381d2c92.png',
+  'paradajz':LIDL+'c2c7e6870ffc479abf329d0f9dc7e8b0.png',
+  'zelena salata':LIDL+'3dd060733b1149b4aea6e47d0fb3798d.png',
+  'grčki jogurt':LIDL+'ba72698de7484074a7738c8432c42e44.png',
+  'kačkavalj':LIDL+'14c6551f6bee4ae2b6f4d60a000b580c.png',
+  'šunka':LIDL+'2385b516f88b4486a218bc0b386ed92e.png',
+  'paradajz sos':LIDL+'4789ce07a7d94157900125d8a1cd8b93.png',
+  'kukuruz':LIDL+'a830e9f7017e4840a31e374f03698a59.png',
+  'pavlaka':LIDL+'345ab508f41d41fea2fe63c6982d9632.png',
+  'krompir':LIDL+'3f946ca9ac0248b49f60a79826c98bb4.jpg',
+  'limun':LIDL+'f9da6fa3f0a245649f0e37919ca99f70.png',
+  'sir':LIDL+'40685db11b4f4c2ea92c2a4af1574d07.png',
+  'kobasice':LIDL+'f07651cb49844ef1a755fa1626a261e1.png'
+};
+// First match wins.
+const EMOJI=[['njoke|testen|špaget|makaron','🍝'],['kokošja kocka|supa|bujon','🍲'],['pile|karabatak|ćure','🍗'],['luk','🧅'],
+['pavlaka|mleko|jogurt','🥛'],['šampinjon|šitake|pečurk|gljiv','🍄'],['pljeskavic','🥩'],['mlinci|kore','🍝'],['lepinj|zemič','🍔'],['hleb','🍞'],['jaj','🥚'],
+['spanać|salata|kupus|blitva','🥬'],['gauda|sir$|sir |kačkavalj|parmezan|mocarela','🧀'],['riž|pirin','🍚'],['mleven[oa] (meso|june|svinj)|junetin|svinjetin|govedin','🥩'],
+['pasirani|sos od paradajza|paradajz','🍅'],['kuskus','🥣'],['kečap','🍅'],['burger sos|salsa|soja|sos$','🥫'],['pomfrit','🍟'],['krompir','🥔'],['tortilj','🫓'],
+['brašno|kvasac|pecivo','🌾'],['šunka|slanin|pancet','🥓'],['pasulj|leblebij|sočiv','🫘'],['kukuruz','🌽'],['rib|losos|tuna|oslić','🐟'],['limun|limet','🍋'],
+['ulje|maslin','🫒'],['špargl|brokoli|karfiol|povrć|tikvic','🥦'],['mlevena paprika|kari|čili','🌶️'],['paprik','🫑'],['sirće','🍶'],['kobasic','🌭'],['začin|^so$|biber','🧂'],['šargarep','🥕'],['krastav','🥒']]
+  .map(([r,e])=>[new RegExp(r),e]);
+// Rough values per 100 g as bought: [kcal, protein, carbs, fat, grams per piece/pack].
+// For bottles and jars the grams are what one recipe uses, not the whole bottle.
+const FOOD={
+'njoke':[160,4,34,.6],'pileći karabatak':[140,13,0,9.5],'piletina':[140,20,0,6.5],'crni luk':[40,1.1,9,.1],'pavlaka za kuvanje':[110,3,4.5,10],
+'šampinjoni':[22,3.1,3.3,.3],'začin c':[0,0,0,0,0],'lepinjice':[270,9,49,4,{kom:80}],'pljeskavice':[230,17,2,17,{kom:120}],'šitake':[34,2.2,6.8,.5],
+'jaja':[143,12.6,.7,9.5,{kom:55}],'spanać':[23,2.9,3.6,.4],'mleko':[60,3.2,4.7,3.2],'gauda':[356,25,2,27],'riža':[360,7,79,.7],
+'mleveno meso':[230,18,0,17],'mlevena junetina':[215,19,0,15],'kupus':[25,1.3,5.8,.1],'paradajz':[18,.9,3.9,.2],'burger sos':[380,1,14,35,{fla:180}],
+'pomfrit':[150,2.3,24,4.5],'zelena salata':[14,.9,3,.1,{kom:400}],'grčki jogurt':[120,5,4,9.5],'začini za shawarmu':[0,0,0,0,0],'tortilje':[310,8,51,7.5,{kom:62}],
+'brašno':[350,10,73,1.2],'kvasac':[325,40,41,7.6,{kes:7}],'paradajz u konzervi':[24,1.2,4,.2],'seckani paradajz':[24,1.2,4,.2],'kačkavalj':[370,25,1,30],
+'šunka':[115,18,1.5,4],'pasulj':[95,6.5,15,.6,{kon:240}],'crni pasulj':[95,6.5,15,.6,{kon:240}],'leblebije':[120,6.5,17,2.5,{kon:240}],
+'paradajz sos':[35,1.5,6,.3],'kukuruz':[85,2.8,15,1.6,{kon:285}],'rendani sir':[350,25,2,27],'sir':[350,25,1,28],'pavlaka':[190,2.8,3.8,18],
+'salsa':[45,1.3,8.5,.3,{teg:300}],'riblji fileti':[85,18,0,1.2],'krompir':[70,1.8,15,.1],'limun':[20,.7,6,.2,{kom:100}],'maslinovo ulje':[884,0,0,100,{fla:60}],
+'špargla':[20,2.2,3.9,.1],'mlinci':[360,11,73,2],'kari začin':[0,0,0,0,0],'mlevena paprika':[0,0,0,0,0],'karfiol':[25,1.9,5,.3],'paprike':[27,1,5.5,.3],
+'soja sos':[60,8,6,.1,{fla:100}],'sirće':[20,0,.5,0,{fla:50}],'kečap':[105,1.2,24,.2,{fla:150}],'začini':[0,0,0,0,0],'kuskus':[360,12.5,72,1.8],
+'kobasice':[280,14,2,24],'zamrznuto povrće':[45,2.6,7,.4],'kokošja kocka':[250,10,18,15,{pak:20}],'ulje':[900,0,0,100],'so':[0,0,0,0,0],'biber':[0,0,0,0,0]};
+
+const HOME='ulje|30|ml|home;so|||home;biber|||home';
+const STARTER=[
+['Njoke sa pečurkama','🍝','','njoke|1|kg;pileći karabatak|900|g;crni luk|200|g;pavlaka za kuvanje|500|ml;šampinjoni|500|g;začin C||'],
+['Burgeri sa jajima','🍔','','lepinjice|6|kom;pljeskavice|6|kom;šitake|300|g;jaja|6|kom;spanać|200|g;mleko|200|ml;gauda|200|g'],
+['Burger salata','🥗','','riža|400|g;mleveno meso|800|g;kupus|500|g;paradajz|400|g;crni luk|150|g;burger sos|1|flaša'],
+['Shawarme','🥙',WIKI+'Beef_Shawarma.jpg?width=500','pileći karabatak|1.2|kg;pomfrit|1|kg;zelena salata|1|kom;paradajz|400|g;grčki jogurt|400|g;začini za shawarmu||;tortilje|6|kom'],
+['Pizza','🍕','','brašno|900|g;kvasac|2|kesice;paradajz u konzervi|800|g;kačkavalj|500|g;šampinjoni|300|g;šunka|300|g'],
+['Chilli','🌶️',WIKI+'Chili_con_carne_1.jpg?width=500','mleveno meso|900|g;pasulj|2|konzerve;paradajz sos|700|g;crni luk|300|g;kukuruz|2|konzerve'],
+['Burrito','🌯','','mleveno meso|700|g;crni luk|200|g;crni pasulj|2|konzerve;riža|300|g;tortilje|6|kom;seckani paradajz|400|g;rendani sir|200|g;pavlaka|300|g;salsa|1|tegla'],
+['Riba u rerni','🐟','','riblji fileti|1|kg;krompir|1.5|kg;limun|2|kom;maslinovo ulje|1|flaša;špargla|500|g'],
+['Lazanja','🍝',WIKI+'Lasagna.jpg?width=500','mlinci|400|g;mleveno meso|800|g;crni luk|200|g;sir|300|g;paradajz sos|700|g;spanać|300|g'],
+['Kari piletina','🍛','','piletina|900|g;crni luk|300|g;paradajz sos|500|g;kari začin||;riža|450|g;mlevena paprika||;karfiol|600|g'],
+['Slatko-kisela piletina','🍍','','piletina|900|g;crni luk|200|g;paprike|500|g;soja sos|1|flaša;sirće|1|flaša;kečap|1|flaša;riža|450|g'],
+['☆ Kuskus i meso','🥘','','mlevena junetina|800|g;leblebije|2|konzerve;paradajz sos|500|g;začini||;crni luk|200|g;kuskus|500|g;grčki jogurt|400|g'],
+['☆ Kobasice i riža','🌭','','kobasice|800|g;riža|450|g;crni luk|200|g;zamrznuto povrće|600|g;kokošja kocka|1|pakovanje']
+];
+const FORMAT=`{
+  "name": "Piletina sa rižom",
+  "emoji": "🍗",
+  "servings": 6,
+  "nutrition": { "kcal": 520, "protein": 38, "carbs": 55, "fat": 15 },
+  "ingredients": [
+    { "name": "piletina", "amount": 900, "unit": "g", "buy": true },
+    { "name": "riža", "amount": 450, "unit": "g", "buy": true },
+    { "name": "začini", "buy": true },
+    { "name": "ulje", "amount": 30, "unit": "ml", "buy": false }
+  ]
+}`;
+const PROMPT=`Give me a recipe as JSON only, in exactly this format:
+
+${FORMAT}
+
+Rules:
+- Meal and ingredient names in Serbian, Latin script. Short, common product names I can find at Lidl Srbija.
+- "amount" is a number for the whole recipe. "unit" is g, kg, ml, l, kom, konzerva, flaša, tegla, kesica or pakovanje. Leave both out for spices.
+- "nutrition" is an estimate per serving, in kcal and grams.
+- "buy" is true for things to buy, false for ulje, so and biber.
+- 6 servings unless I say otherwise.
+
+The meal I want: `;
+
+/* ───────── STORAGE ───────── */
+const $=id=>document.getElementById(id);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
+const key=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+let db, state, photos=new Map();   // photos: key -> object URL of my own photo
+
+const openDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('meals-app',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('kv');r.result.createObjectStore('photos')};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const put=(store,k,v)=>new Promise((ok,no)=>{const t=db.transaction(store,'readwrite');
+  v===undefined?t.objectStore(store).delete(k):t.objectStore(store).put(v,k);
+  t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error)});
+const get=(store,k)=>new Promise((ok,no)=>{const r=db.transaction(store).objectStore(store).get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const loadPhotos=()=>new Promise((ok,no)=>{const r=db.transaction('photos').objectStore('photos').openCursor();
+  r.onsuccess=()=>{const c=r.result;if(!c)return ok();photos.set(c.key,URL.createObjectURL(c.value));c.continue()};r.onerror=()=>no(r.error)});
+const save=()=>put('kv','state',state).catch(()=>toast('Could not save. Is the phone storage full?'));
+
+function starterState(){
+  return {shop:[],meals:STARTER.map(([name,emoji,photo,list])=>({id:uid(),name,emoji,photo,servings:6,nutrition:{},
+    ingredients:(list+';'+HOME).split(';').map(s=>{const [n,a,u,h]=s.split('|');return{id:uid(),name:n,amount:a?+a:null,unit:u||'',buy:h!=='home'}})}))};
+}
+
+/* ───────── SMALL HELPERS ───────── */
+function h(tag,props,...kids){const e=document.createElement(tag);
+  for(const k in props||{}){if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);
+    else if(k in e&&k!=='list')e[k]=props[k];else e.setAttribute(k,props[k])}
+  e.append(...kids.filter(x=>x!=null));return e}
+const fmt=i=>[i.amount==null?'':i.amount.toLocaleString('sr-Latn-RS',{maximumFractionDigits:2,useGrouping:false}),i.unit].filter(Boolean).join(' ');
+function num(v){if(v==null||v==='')return null;const n=typeof v==='number'?v:parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null}
+const emojiFor=name=>{const k=key(name);return (EMOJI.find(([r])=>r.test(k))||[,'🛒'])[1]};
+const tint=s=>{let n=0;for(const c of key(s))n=(n*31+c.codePointAt(0))>>>0;return 't'+n%6};
+
+function pic(photoKey,url,emoji,name,pack){
+  const box=h('div',{className:'pic '+tint(name)},h('span',{'aria-hidden':'true'},emoji));
+  const mine=photos.get(photoKey),src=mine||url;
+  if(src){const img=h('img',{alt:'',decoding:'async',referrerPolicy:'no-referrer',className:!mine&&pack?'pack':''});
+    img.onload=()=>{img.classList.add('ok');if(!mine)keep(url)};
+    img.onerror=()=>img.remove();
+    img.src=src;box.append(img)}
+  return box}
+const mealPic=m=>pic('meal:'+m.id,m.photo,m.emoji||'🍽️',m.name);
+const prodPic=n=>pic('prod:'+key(n),PRODUCT_PHOTOS[key(n)],emojiFor(n),n,true);
+
+// Copy a web photo into the app's own storage once it has loaded, so it also shows offline.
+const kept=new Set();
+async function keep(url){if(kept.has(url)||!('caches'in window))return;kept.add(url);
+  try{const c=await caches.open('meals-photos');if(await c.match(url,{ignoreVary:true}))return;
+    await c.put(url,await fetch(url,{mode:'no-cors',referrerPolicy:'no-referrer'}))}catch{kept.delete(url)}}
+async function prefetch(){for(const u of new Set([...Object.values(PRODUCT_PHOTOS),...state.meals.map(m=>m.photo).filter(Boolean)])){
+  if(kept.has(u))continue;
+  await new Promise(done=>{const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>keep(u).then(done);i.onerror=done;i.src=u})}}
+
+let toastTimer;
+function toast(text,undo){clearTimeout(toastTimer);const t=$('toast');if(t.matches(':popover-open'))t.hidePopover();
+  $('toastText').textContent=text;$('toastBtn').hidden=!undo;
+  $('toastBtn').onclick=()=>{hideToast();undo()};t.showPopover();toastTimer=setTimeout(hideToast,undo?6000:3000)}
+function hideToast(){clearTimeout(toastTimer);if($('toast').matches(':popover-open'))$('toast').hidePopover()}
+
+/* ───────── SCREENS ───────── */
+const scroll={meals:0,shopping:0};let screen='meals';
+function show(s){if(s===screen)return scrollTo(0,0);scroll[screen]=scrollY;screen=s;
+  $('meals').hidden=s!=='meals';$('shopping').hidden=s!=='shopping';
+  for(const [b,n] of [['tabMeals','meals'],['tabShopping','shopping']])n===s?$(b).setAttribute('aria-current','page'):$(b).removeAttribute('aria-current');
+  scrollTo(0,scroll[s])}
+
+// After a long press, ignore the click that comes from lifting the finger over the newly opened editor.
+let down=false,swallow=false;
+addEventListener('pointerdown',()=>{down=true;swallow=false},true);
+for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>{down=false;setTimeout(()=>swallow=false,80)},true);
+addEventListener('click',e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+
+function holdable(el,tap,hold){let timer,x,y,held=false;
+  const stop=()=>clearTimeout(timer);
+  el.addEventListener('pointerdown',e=>{if(e.button)return;held=false;x=e.clientX;y=e.clientY;stop();
+    timer=setTimeout(()=>{held=true;swallow=down;navigator.vibrate?.(15);hold()},480)});
+  el.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop()});
+  for(const n of ['pointerup','pointercancel','pointerleave'])el.addEventListener(n,stop);
+  el.addEventListener('contextmenu',e=>{e.preventDefault();stop();if(!held){held=true;swallow=down;hold()}});
+  el.addEventListener('click',()=>{if(held){held=false;return}tap()})}
+
+function renderMeals(){
+  $('mealGrid').replaceChildren(...state.meals.map(m=>{
+    const t=h('button',{className:'tile'},mealPic(m),h('div',{className:'label'},h('span',{className:'n'},m.name)));
+    holdable(t,()=>addToShopping(m),()=>openEditor(m));return t}))}
+
+function addToShopping(m){
+  const add=m.ingredients.filter(i=>i.buy&&i.name.trim()).map(i=>({id:uid(),name:i.name,amount:i.amount,unit:i.unit,done:false}));
+  if(!add.length)return toast('No Lidl ingredients in this meal. Hold it to edit.');
+  state.shop.push(...add);save();renderShop();
+  const ids=new Set(add.map(i=>i.id));
+  toast(`${m.name}: ${add.length} ${add.length===1?'item':'items'} added`,()=>{state.shop=state.shop.filter(i=>!ids.has(i.id));save();renderShop();checkAllBought()})}
+
+const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.8"/></svg>';
+function renderShop(){
+  $('shopGrid').replaceChildren(...state.shop.map(i=>{
+    const tick=h('div',{className:'tick'});tick.innerHTML=TICK;
+    const a=fmt(i);
+    const t=h('button',{className:'tile'+(i.done?' done':''),'aria-pressed':String(i.done)},prodPic(i.name),tick,
+      h('div',{className:'label'},h('span',{className:'n'},i.name),a?h('small',{},a):null));
+    t.addEventListener('contextmenu',e=>e.preventDefault());
+    t.addEventListener('click',()=>{i.done=!i.done;t.classList.toggle('done',i.done);t.setAttribute('aria-pressed',String(i.done));save();counts();checkAllBought(i.id)});
+    return t}));counts()}
+function counts(){const n=state.shop.length,left=state.shop.filter(i=>!i.done).length;
+  $('shopEmpty').hidden=n>0;$('shopCount').textContent=n?`${n-left} of ${n} bought`:'';
+  $('badge').hidden=!left;$('badge').textContent=left}
+let clearTimer;
+function checkAllBought(lastId){clearTimeout(clearTimer);
+  const all=()=>state.shop.length&&state.shop.every(i=>i.done);
+  if(all())clearTimer=setTimeout(()=>{if(!all())return;const old=state.shop;state.shop=[];save();renderShop();scrollTo(0,0);
+    toast('All bought. List cleared.',()=>{state.shop=[...old.map(i=>i.id===lastId?{...i,done:false}:i),...state.shop];save();renderShop()})},650)}
+
+/* ───────── MEAL EDITOR (saves as you type) ───────── */
+let draft,isNew;
+function openEditor(m){hideToast();isNew=!m;
+  draft=m?structuredClone(m):{id:uid(),name:'',emoji:'🍽️',photo:'',servings:6,nutrition:{},ingredients:[blank()]};
+  $('edTitle').textContent=isNew?'Add meal':'Edit meal';renderEditor();$('editor').showModal();$('editor').scrollTop=0}
+const blank=()=>({id:uid(),name:'',amount:null,unit:'g',buy:true});
+function commit(closing){if(!draft)return;
+  if(!draft.name.trim()){const used=draft.ingredients.some(i=>i.name.trim());
+    if(!closing||(isNew&&!used&&!photos.has('meal:'+draft.id)))return;
+    draft.name=state.meals.find(m=>m.id===draft.id)?.name||'Novi obrok'}
+  const clean={...structuredClone(draft),name:draft.name.trim(),ingredients:draft.ingredients.filter(i=>i.name.trim()).map(i=>({...i,name:i.name.trim(),unit:i.unit.trim()}))};
+  const at=state.meals.findIndex(m=>m.id===draft.id);at<0?state.meals.push(clean):state.meals[at]=clean;save()}
+
+function autoNutrition(m){const sum=[0,0,0,0],missing=[];
+  for(const i of m.ingredients){if(!i.name.trim())continue;const f=FOOD[key(i.name)];if(!f){missing.push(i.name);continue}
+    if(!f[0])continue;
+    const u=key(i.unit),pcs=f[4]||{},base={g:1,ml:1,kg:1000,l:1000,dkg:10,dl:100}[u]??pcs[u.slice(0,3)];
+    if(i.amount==null||base==null){missing.push(i.name);continue}
+    for(let k=0;k<4;k++)sum[k]+=f[k]*i.amount*base/100}
+  return{v:sum.map(x=>Math.round(x/(m.servings||1))),missing}}
+const NUT=[['kcal','kcal'],['protein','Protein g'],['carbs','Carbs g'],['fat','Fat g']];
+
+function renderEditor(){
+  const nutInputs={},hint=h('p',{className:'hint'});
+  const refresh=()=>{const a=autoNutrition(draft),own=NUT.some(([k])=>draft.nutrition[k]!=null);
+    NUT.forEach(([k],n)=>nutInputs[k].placeholder=a.v[n]);
+    hint.textContent=own?'Using your own numbers. Clear a field to go back to the automatic estimate.'
+      :'Rough estimate from the ingredients.'+(a.missing.length?' Not counted: '+a.missing.join(', ')+'.':'')};
+  const changed=()=>{refresh();commit()};
+  const nut=h('div',{className:'nut'},...NUT.map(([k,label])=>{
+    nutInputs[k]=h('input',{type:'text',inputMode:'decimal',value:draft.nutrition[k]??'',oninput:e=>{const v=num(e.target.value);v==null?delete draft.nutrition[k]:draft.nutrition[k]=v;changed()}});
+    return h('label',{className:'f'},label,nutInputs[k])}));
+  const list=h('div',{});
+  const row=i=>{
+    const photoBtn=h('button',{className:'photo',type:'button'});
+    const drawPhoto=()=>photoBtn.replaceChildren(prodPic(i.name),'Photo');drawPhoto();
+    photoBtn.setAttribute('aria-label','Change ingredient photo');
+    photoBtn.onclick=()=>i.name.trim()?openPhoto('prod:'+key(i.name),`Used everywhere “${i.name.trim()}” appears.`,()=>list.replaceChildren(...draft.ingredients.map(row))):toast('Write the ingredient name first.');
+    const el=h('div',{className:'ing'},h('div',{},photoBtn),h('div',{},
+      h('input',{type:'text',value:i.name,placeholder:'Ingredient','aria-label':'Ingredient name',autocapitalize:'off',oninput:e=>{i.name=e.target.value;changed()},onchange:drawPhoto}),
+      h('div',{className:'qty'},
+        h('input',{type:'text',inputMode:'decimal',value:i.amount==null?'':String(i.amount).replace('.',','),placeholder:'Amount','aria-label':'Amount',oninput:e=>{i.amount=num(e.target.value);changed()}}),
+        h('input',{type:'text',value:i.unit,placeholder:'Unit','aria-label':'Unit',list:'units',autocapitalize:'off',oninput:e=>{i.unit=e.target.value;changed()}})),
+      h('div',{className:'row'},
+        h('label',{className:'sw'},h('input',{type:'checkbox',checked:i.buy,onchange:e=>{i.buy=e.target.checked;changed()}}),'Buy at Lidl'),
+        h('button',{className:'link',type:'button',onclick:()=>{draft.ingredients=draft.ingredients.filter(x=>x!==i);el.remove();changed()}},'Remove'))));
+    return el};
+  list.append(...draft.ingredients.map(row));
+  const mealPhoto=h('button',{className:'photo',type:'button'});
+  const drawMeal=()=>mealPhoto.replaceChildren(mealPic(draft),'Change photo');drawMeal();
+  mealPhoto.onclick=()=>openPhoto('meal:'+draft.id,'',drawMeal);
+  $('edBody').replaceChildren(
+    h('div',{className:'head'},mealPhoto,h('div',{className:'stack'},
+      h('label',{className:'f'},'Meal name',h('input',{type:'text',value:draft.name,oninput:e=>{draft.name=e.target.value;commit()}})),
+      h('label',{className:'f'},'Servings',h('input',{type:'text',inputMode:'numeric',value:draft.servings,oninput:e=>{const n=num(e.target.value);if(n){draft.servings=n;changed()}}})))),
+    h('div',{},h('h3',{},'Nutrition per serving'),nut,hint),
+    h('div',{},h('h3',{},'Ingredients'),list,
+      h('button',{className:'btn wide',type:'button',onclick:()=>{const i=blank();draft.ingredients.push(i);const r=row(i);list.append(r);r.querySelector('input').focus()}},'Add ingredient')),
+    ...isNew?[]:[h('button',{className:'btn danger wide',type:'button',onclick:()=>{$('cfTitle').textContent=`Delete “${draft.name}”?`;$('confirm').showModal()}},'Delete meal')]);
+  refresh()}
+$('edDone').onclick=()=>$('editor').close();
+$('editor').addEventListener('close',()=>{commit(true);draft=null;renderMeals()});
+$('cfNo').onclick=()=>$('confirm').close();
+$('cfYes').onclick=()=>{const id=draft.id;draft=null;state.meals=state.meals.filter(m=>m.id!==id);save();setPhoto('meal:'+id);
+  $('confirm').close();$('editor').close();toast('Meal deleted')};
+
+/* ───────── PHOTOS ───────── */
+let target;
+async function setPhoto(k,blob){await put('photos',k,blob);if(photos.has(k))URL.revokeObjectURL(photos.get(k));
+  blob?photos.set(k,URL.createObjectURL(blob)):photos.delete(k)}
+function openPhoto(k,note,done){commit();target={k,done};$('phNote').textContent=note;$('phRemove').hidden=!photos.has(k);$('photoSheet').showModal()}
+$('phCamera').onclick=()=>{$('photoSheet').close();$('camera').click()};
+$('phGallery').onclick=()=>{$('photoSheet').close();$('gallery').click()};
+$('phCancel').onclick=()=>$('photoSheet').close();
+$('phRemove').onclick=async()=>{$('photoSheet').close();await setPhoto(target.k);target.done();renderShop()};
+for(const id of ['camera','gallery'])$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let blob;
+  try{const b=await createImageBitmap(f),s=Math.min(1,800/Math.max(b.width,b.height));
+    const c=h('canvas',{width:Math.round(b.width*s),height:Math.round(b.height*s)}),g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
+    blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{}
+  if(!blob)return toast('This photo could not be opened. Try another one.');
+  try{await setPhoto(target.k,blob)}catch{return toast('Could not save. Is the phone storage full?')}
+  target.done();renderShop()};
+
+/* ───────── IMPORT ───────── */
+function parseImport(text){
+  text=text.trim();if(!text)throw Error('Paste the JSON first.');
+  const fence=text.match(/```(?:json)?\s*([\s\S]*?)```/i);if(fence)text=fence[1];
+  const a=text.search(/[\[{]/),b=Math.max(text.lastIndexOf('}'),text.lastIndexOf(']'));
+  let d;try{d=JSON.parse(text.slice(a,b+1))}catch{throw Error('This is not valid JSON. Copy the whole answer, from the first { to the last }.')}
+  if(d&&Array.isArray(d.meals))d=d.meals;if(!Array.isArray(d))d=[d];
+  if(!d.length)throw Error('There are no meals in this JSON.');
+  return d.map((m,n)=>{
+    const who=d.length>1?`Meal ${n+1}: `:'';
+    if(!m||typeof m.name!=='string'||!m.name.trim())throw Error(who+'"name" is missing.');
+    if(!Array.isArray(m.ingredients)||!m.ingredients.length)throw Error(who+'"ingredients" is missing or empty.');
+    const nutrition={};for(const [k] of NUT){const v=num(m.nutrition?.[k]);if(v!=null)nutrition[k]=v}
+    return{id:uid(),name:m.name.trim(),emoji:typeof m.emoji==='string'&&m.emoji.trim()&&m.emoji.length<16?m.emoji.trim():'🍽️',
+      photo:/^https:\/\//.test(m.photo)?m.photo:'',servings:num(m.servings)||6,nutrition,
+      ingredients:m.ingredients.map((i,x)=>{
+        if(!i||typeof i.name!=='string'||!i.name.trim())throw Error(`${who}ingredient ${x+1} has no "name".`);
+        return{id:uid(),name:i.name.trim(),amount:num(i.amount),unit:i.unit==null?'':String(i.unit).trim(),buy:i.buy!==false}})}})}
+$('importMeal').onclick=()=>{hideToast();$('importText').value='';$('importError').hidden=true;$('importer').showModal();$('importer').scrollTop=0};
+$('imClose').onclick=()=>$('importer').close();
+$('importGo').onclick=()=>{let ms;try{ms=parseImport($('importText').value)}catch(e){$('importError').textContent=e.message;$('importError').hidden=false;return}
+  state.meals.push(...ms);save();renderMeals();$('importer').close();
+  toast(ms.length===1?`${ms[0].name} imported`:`${ms.length} meals imported`);
+  $('mealGrid').lastElementChild.scrollIntoView({block:'center'})};
+$('format').textContent=FORMAT;
+$('copyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText(PROMPT);toast('Copied. Paste it into a chat.')}catch{toast('Copying is blocked. Select the format below instead.')}};
+
+/* ───────── START ───────── */
+$('addMeal').onclick=()=>openEditor(null);
+$('tabMeals').onclick=$('goMeals').onclick=()=>show('meals');
+$('tabShopping').onclick=()=>show('shopping');
+(async()=>{
+  try{db=await openDb();state=await get('kv','state');await loadPhotos()}
+  catch{document.querySelector('main').textContent='The app cannot save data in this browser. Open it in normal Chrome, not in an incognito tab.';return}
+  if(!state){state=starterState();await save()}
+  if(state.shop.length&&state.shop.every(i=>i.done)){state.shop=[];save()}
+  renderMeals();renderShop();
+  navigator.storage?.persist?.();
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  prefetch();
+})();
+</script>
+</body>
+</html>
