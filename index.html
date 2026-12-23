@@ -48,12 +48,11 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .n::first-letter{text-transform:uppercase}
 .label small{display:block;font-size:15px;font-weight:450;color:var(--soft);margin-top:2px}
 
-.pic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;overflow:hidden;flex:none;container-type:inline-size}
-.pic span{font-size:46cqw;line-height:1}
+.pic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;overflow:hidden;flex:none;background:#dfe6e2}
+.pic span{font-size:14px;font-weight:600;color:var(--soft);padding:6px;text-align:center}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
 .pic img.ok{opacity:1}
 .pic img.pack{object-fit:contain;background:#fff;padding:7%}
-.t0{background:#d8ecdc}.t1{background:#fbe9b7}.t2{background:#f6d6e0}.t3{background:#d3e6f1}.t4{background:#fbdcc4}.t5{background:#e3dff3}
 
 .tile::after{content:"";position:absolute;inset:0;background:var(--night);opacity:0;transition:opacity .15s;pointer-events:none}
 .tile.done::after{opacity:.78}
@@ -190,8 +189,9 @@ pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui
 <script>
 'use strict';
 /* ───────── STARTER DATA ───────── */
-const LIDL='https://www.lidl.rs/assets/gcp', WIKI='https://commons.wikimedia.org/wiki/Special:FilePath/';
-// Product photos taken from Lidl Srbija's own product feed. Any product with the same name uses the same photo.
+const LIDL='https://www.lidl.rs/assets/gcp', CENO='https://api.cenoteka.rs/uploads/cache/product_small/uploads/',
+  WIKI='https://commons.wikimedia.org/wiki/Special:FilePath/', wiki=f=>WIKI+encodeURIComponent(f)+'?width=500';
+// Product photos from Lidl Srbija, Cenoteka, KeepItFit and Wikimedia Commons. Any product with the same name uses the same photo.
 const PRODUCT_PHOTOS={
   'pileći karabatak':LIDL+'ab4e8353539f4966bd252fd628b988cb.png',
   'piletina':LIDL+'ff1c5f97e74b4a75a7ba32d093437ec2.png',
@@ -209,16 +209,60 @@ const PRODUCT_PHOTOS={
   'krompir':LIDL+'3f946ca9ac0248b49f60a79826c98bb4.jpg',
   'limun':LIDL+'f9da6fa3f0a245649f0e37919ca99f70.png',
   'sir':LIDL+'40685db11b4f4c2ea92c2a4af1574d07.png',
-  'kobasice':LIDL+'f07651cb49844ef1a755fa1626a261e1.png'
+  'kobasice':LIDL+'f07651cb49844ef1a755fa1626a261e1.png',
+  'pavlaka za kuvanje':LIDL+'95f54cd39a964ebbaad1cde93cebe211.png',
+  'riža':'https://keepitfit.rs/assets/img/food/1408_golden-sun-golden-sun-pirinac-dugog-zrna.png',
+  'začin c':CENO+'2023/11/zacin-c-500g-655521f6272e9.jpeg',
+  'šampinjoni':CENO+'2023/11/sampinjoni-400g-6555676dd1276.jpeg',
+  'kupus':CENO+'2023/11/kupus-mladi-1kg-655522ed57580.jpeg',
+  'spanać':CENO+'2023/11/frikom-spanac-u-briketima-400g-6555233152cf5.jpeg',
+  'pomfrit':CENO+'2023/11/frikom-pomfrit-poluprzen-1kg-6555232d56048.jpeg',
+  'zamrznuto povrće':CENO+'2023/11/frikom-carska-mesavina-400g-65552317546b4.jpeg',
+  'pasulj':CENO+'2026/01/crveni-pasulj-freshona-425ml-69791cd08a20a.webp',
+  'tortilje':CENO+'2026/10/novo-tortilla-mexicana-original-8kom-320g-6ac49063d73ee.png',
+  'pljeskavice':CENO+'2024/04/jokic-dry-aged-burger-400g-661438b511795.png',
+  'mleveno meso':wiki('Hackfleisch-1.jpg'),
+  'riblji fileti':CENO+'2023/11/oslic-1kg-65553d8910ba4.jpeg',
+  'maslinovo ulje':CENO+'2023/11/maslinovo-ulje-monini-extra-virgin-1l-655521bff1ab2.jpeg',
+  'ulje':CENO+'2025/07/ulje-dijamant-1l-6883303779dc9.webp',
+  'kečap':LIDL+'bd4662ab8aff489bb5dd85aab41f47a8.png',
+  'mlevena paprika':CENO+'2026/03/slatka-paprika-aleva-100g-69c3ad3d9aade.jpeg',
+  'njoke':wiki('Flickr - cyclonebill - Gnocchi.jpg'),
+  'gauda':wiki('Gouda cheese slices.jpg'),
+  'rendani sir':wiki('Flickr - cyclonebill - Parmesan.jpg'),
+  'lepinjice':wiki('バンズ (6912353717).jpg'),
+  'soja sos':wiki('Soy sauce 2.jpg'),
+  'špargla':wiki('Asparagus Prepped for Cooking.jpg'),
+  'začini':wiki('Set of Spices.jpg'),
+  'začini za shawarmu':wiki('Set of Spices.jpg'),
+  'šitake':wiki('Fresh shiitake mushrooms.jpg'),
+  'burger sos':wiki('Thousand-Island-Dressing.jpg'),
+  'brašno':CENO+'2023/11/brasno-danubius-t-500-1kg-65551d82c6ca1.jpeg',
+  'kvasac':CENO+'2023/11/suvi-kvasac-c-10g-65551e856113a.jpeg',
+  'crni pasulj':wiki('Black beans (1126084559).jpg'),
+  'leblebije':CENO+'2026/01/freshona-leblebije-425ml-697b89935bbbb.webp',
+  'kari začin':wiki('CurryPowder jar.jpg'),
+  'paprike':wiki('Yellow, orange and red bell peppers.jpg'),
+  'sirće':CENO+'2023/11/alkoholno-sirce-nectar-1l-65553d19518b2.jpeg',
+  'mlevena junetina':wiki('Hackfleisch-1.jpg'),
+  'kuskus':wiki('Couscous.jpg'),
+  'kokošja kocka':wiki('Brühwürfel-1.jpg'),
+  'biber':CENO+'2024/03/biber-c-crni-mleveni-5g-6608495f69338.png'
 };
-// First match wins.
-const EMOJI=[['njoke|testen|špaget|makaron','🍝'],['kokošja kocka|supa|bujon','🍲'],['pile|karabatak|ćure','🍗'],['luk','🧅'],
-['pavlaka|mleko|jogurt','🥛'],['šampinjon|šitake|pečurk|gljiv','🍄'],['pljeskavic','🥩'],['mlinci|kore','🍝'],['lepinj|zemič','🍔'],['hleb','🍞'],['jaj','🥚'],
-['spanać|salata|kupus|blitva','🥬'],['gauda|sir$|sir |kačkavalj|parmezan|mocarela','🧀'],['riž|pirin','🍚'],['mleven[oa] (meso|june|svinj)|junetin|svinjetin|govedin','🥩'],
-['pasirani|sos od paradajza|paradajz','🍅'],['kuskus','🥣'],['kečap','🍅'],['burger sos|salsa|soja|sos$','🥫'],['pomfrit','🍟'],['krompir','🥔'],['tortilj','🫓'],
-['brašno|kvasac|pecivo','🌾'],['šunka|slanin|pancet','🥓'],['pasulj|leblebij|sočiv','🫘'],['kukuruz','🌽'],['rib|losos|tuna|oslić','🐟'],['limun|limet','🍋'],
-['ulje|maslin','🫒'],['špargl|brokoli|karfiol|povrć|tikvic','🥦'],['mlevena paprika|kari|čili','🌶️'],['paprik','🫑'],['sirće','🍶'],['kobasic','🌭'],['začin|^so$|biber','🧂'],['šargarep','🥕'],['krastav','🥒']]
-  .map(([r,e])=>[new RegExp(r),e]);
+const MEAL_PHOTOS={
+  'njoke sa pečurkama':wiki('Gnocchi mit Rucola und Pilzen (5370762286).jpg'),
+  'burgeri sa jajima':wiki('Mushroom cheeseburger.jpg'),
+  'burger salata':wiki("Taco salad at McLoone's Pier House.jpg"),
+  'shawarme':wiki('Beef Shawarma.jpg'),
+  'pizza':wiki('Sausage, mushroom, onion, jalapeno pizza.jpg'),
+  'chilli':wiki('Chili con carne 1.jpg'),
+  'burrito':wiki('Bean and cheese burrito.jpg'),
+  'riba u rerni':wiki('100 gram fish fillet (115 grams raw weight).JPG'),
+  'lazanja':wiki('Lasagna.jpg'),
+  'kari piletina':wiki('Chicken curry and rice.jpg'),
+  'slatko-kisela piletina':wiki('Sweet and Sour Chicken.JPG'),
+  '☆ kuskus i meso':wiki('Grillspyd med couscous (6420125781).jpg')
+};
 // Rough values per 100 g as bought: [kcal, protein, carbs, fat, grams per piece/pack].
 // For bottles and jars the grams are what one recipe uses, not the whole bottle.
 const FOOD={
@@ -237,23 +281,22 @@ const FOOD={
 
 const HOME='ulje|30|ml|home;so|||home;biber|||home';
 const STARTER=[
-['Njoke sa pečurkama','🍝','','njoke|1|kg;pileći karabatak|900|g;crni luk|200|g;pavlaka za kuvanje|500|ml;šampinjoni|500|g;začin C||'],
-['Burgeri sa jajima','🍔','','lepinjice|6|kom;pljeskavice|6|kom;šitake|300|g;jaja|6|kom;spanać|200|g;mleko|200|ml;gauda|200|g'],
-['Burger salata','🥗','','riža|400|g;mleveno meso|800|g;kupus|500|g;paradajz|400|g;crni luk|150|g;burger sos|1|flaša'],
-['Shawarme','🥙',WIKI+'Beef_Shawarma.jpg?width=500','pileći karabatak|1.2|kg;pomfrit|1|kg;zelena salata|1|kom;paradajz|400|g;grčki jogurt|400|g;začini za shawarmu||;tortilje|6|kom'],
-['Pizza','🍕','','brašno|900|g;kvasac|2|kesice;paradajz u konzervi|800|g;kačkavalj|500|g;šampinjoni|300|g;šunka|300|g'],
-['Chilli','🌶️',WIKI+'Chili_con_carne_1.jpg?width=500','mleveno meso|900|g;pasulj|2|konzerve;paradajz sos|700|g;crni luk|300|g;kukuruz|2|konzerve'],
-['Burrito','🌯','','mleveno meso|700|g;crni luk|200|g;crni pasulj|2|konzerve;riža|300|g;tortilje|6|kom;seckani paradajz|400|g;rendani sir|200|g;pavlaka|300|g;salsa|1|tegla'],
-['Riba u rerni','🐟','','riblji fileti|1|kg;krompir|1.5|kg;limun|2|kom;maslinovo ulje|1|flaša;špargla|500|g'],
-['Lazanja','🍝',WIKI+'Lasagna.jpg?width=500','mlinci|400|g;mleveno meso|800|g;crni luk|200|g;sir|300|g;paradajz sos|700|g;spanać|300|g'],
-['Kari piletina','🍛','','piletina|900|g;crni luk|300|g;paradajz sos|500|g;kari začin||;riža|450|g;mlevena paprika||;karfiol|600|g'],
-['Slatko-kisela piletina','🍍','','piletina|900|g;crni luk|200|g;paprike|500|g;soja sos|1|flaša;sirće|1|flaša;kečap|1|flaša;riža|450|g'],
-['☆ Kuskus i meso','🥘','','mlevena junetina|800|g;leblebije|2|konzerve;paradajz sos|500|g;začini||;crni luk|200|g;kuskus|500|g;grčki jogurt|400|g'],
-['☆ Kobasice i riža','🌭','','kobasice|800|g;riža|450|g;crni luk|200|g;zamrznuto povrće|600|g;kokošja kocka|1|pakovanje']
+['Njoke sa pečurkama','njoke|1|kg;pileći karabatak|900|g;crni luk|200|g;pavlaka za kuvanje|500|ml;šampinjoni|500|g;začin C||'],
+['Burgeri sa jajima','lepinjice|6|kom;pljeskavice|6|kom;šitake|300|g;jaja|6|kom;spanać|200|g;mleko|200|ml;gauda|200|g'],
+['Burger salata','riža|400|g;mleveno meso|800|g;kupus|500|g;paradajz|400|g;crni luk|150|g;burger sos|1|flaša'],
+['Shawarme','pileći karabatak|1.2|kg;pomfrit|1|kg;zelena salata|1|kom;paradajz|400|g;grčki jogurt|400|g;začini za shawarmu||;tortilje|6|kom'],
+['Pizza','brašno|900|g;kvasac|2|kesice;paradajz u konzervi|800|g;kačkavalj|500|g;šampinjoni|300|g;šunka|300|g'],
+['Chilli','mleveno meso|900|g;pasulj|2|konzerve;paradajz sos|700|g;crni luk|300|g;kukuruz|2|konzerve'],
+['Burrito','mleveno meso|700|g;crni luk|200|g;crni pasulj|2|konzerve;riža|300|g;tortilje|6|kom;seckani paradajz|400|g;rendani sir|200|g;pavlaka|300|g;salsa|1|tegla'],
+['Riba u rerni','riblji fileti|1|kg;krompir|1.5|kg;limun|2|kom;maslinovo ulje|1|flaša;špargla|500|g'],
+['Lazanja','mlinci|400|g;mleveno meso|800|g;crni luk|200|g;sir|300|g;paradajz sos|700|g;spanać|300|g'],
+['Kari piletina','piletina|900|g;crni luk|300|g;paradajz sos|500|g;kari začin||;riža|450|g;mlevena paprika||;karfiol|600|g'],
+['Slatko-kisela piletina','piletina|900|g;crni luk|200|g;paprike|500|g;soja sos|1|flaša;sirće|1|flaša;kečap|1|flaša;riža|450|g'],
+['☆ Kuskus i meso','mlevena junetina|800|g;leblebije|2|konzerve;paradajz sos|500|g;začini||;crni luk|200|g;kuskus|500|g;grčki jogurt|400|g'],
+['☆ Kobasice i riža','kobasice|800|g;riža|450|g;crni luk|200|g;zamrznuto povrće|600|g;kokošja kocka|1|pakovanje']
 ];
 const FORMAT=`{
   "name": "Piletina sa rižom",
-  "emoji": "🍗",
   "servings": 6,
   "nutrition": { "kcal": 520, "protein": 38, "carbs": 55, "fat": 15 },
   "ingredients": [
@@ -294,7 +337,7 @@ const loadPhotos=()=>new Promise((ok,no)=>{const r=db.transaction('photos').obje
 const save=()=>put('kv','state',state).catch(()=>toast('Could not save. Is the phone storage full?'));
 
 function starterState(){
-  return {shop:[],meals:STARTER.map(([name,emoji,photo,list])=>({id:uid(),name,emoji,photo,servings:6,nutrition:{},
+  return {shop:[],meals:STARTER.map(([name,list])=>({id:uid(),name,photo:'',servings:6,nutrition:{},
     ingredients:(list+';'+HOME).split(';').map(s=>{const [n,a,u,h]=s.split('|');return{id:uid(),name:n,amount:a?+a:null,unit:u||'',buy:h!=='home'}})}))};
 }
 
@@ -305,26 +348,25 @@ function h(tag,props,...kids){const e=document.createElement(tag);
   e.append(...kids.filter(x=>x!=null));return e}
 const fmt=i=>[i.amount==null?'':i.amount.toLocaleString('sr-Latn-RS',{maximumFractionDigits:2,useGrouping:false}),i.unit].filter(Boolean).join(' ');
 function num(v){if(v==null||v==='')return null;const n=typeof v==='number'?v:parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null}
-const emojiFor=name=>{const k=key(name);return (EMOJI.find(([r])=>r.test(k))||[,'🛒'])[1]};
-const tint=s=>{let n=0;for(const c of key(s))n=(n*31+c.codePointAt(0))>>>0;return 't'+n%6};
 
-function pic(photoKey,url,emoji,name,pack){
-  const box=h('div',{className:'pic '+tint(name)},h('span',{'aria-hidden':'true'},emoji));
+function pic(photoKey,url,pack){
+  const box=h('div',{className:'pic'},h('span',{},'No photo yet'));
   const mine=photos.get(photoKey),src=mine||url;
   if(src){const img=h('img',{alt:'',decoding:'async',referrerPolicy:'no-referrer',className:!mine&&pack?'pack':''});
-    img.onload=()=>{img.classList.add('ok');if(!mine)keep(url)};
+    img.onload=()=>{img.classList.add('ok');box.firstChild.hidden=true;if(!mine)keep(url)};
     img.onerror=()=>img.remove();
     img.src=src;box.append(img)}
   return box}
-const mealPic=m=>pic('meal:'+m.id,m.photo,m.emoji||'🍽️',m.name);
-const prodPic=n=>pic('prod:'+key(n),PRODUCT_PHOTOS[key(n)],emojiFor(n),n,true);
+const mealUrl=m=>m.photo||MEAL_PHOTOS[key(m.name)]||'';
+const mealPic=m=>pic('meal:'+m.id,mealUrl(m));
+const prodPic=n=>{const u=PRODUCT_PHOTOS[key(n)];return pic('prod:'+key(n),u,u&&!u.startsWith(WIKI))};
 
 // Copy a web photo into the app's own storage once it has loaded, so it also shows offline.
 const kept=new Set();
 async function keep(url){if(kept.has(url)||!('caches'in window))return;kept.add(url);
   try{const c=await caches.open('meals-photos');if(await c.match(url,{ignoreVary:true}))return;
     await c.put(url,await fetch(url,{mode:'no-cors',referrerPolicy:'no-referrer'}))}catch{kept.delete(url)}}
-async function prefetch(){for(const u of new Set([...Object.values(PRODUCT_PHOTOS),...state.meals.map(m=>m.photo).filter(Boolean)])){
+async function prefetch(){for(const u of new Set([...Object.values(PRODUCT_PHOTOS),...state.meals.map(mealUrl).filter(Boolean)])){
   if(kept.has(u))continue;
   await new Promise(done=>{const i=new Image();i.referrerPolicy='no-referrer';i.onload=()=>keep(u).then(done);i.onerror=done;i.src=u})}}
 
@@ -390,7 +432,7 @@ function checkAllBought(lastId){clearTimeout(clearTimer);
 /* ───────── MEAL EDITOR (saves as you type) ───────── */
 let draft,isNew;
 function openEditor(m){hideToast();isNew=!m;
-  draft=m?structuredClone(m):{id:uid(),name:'',emoji:'🍽️',photo:'',servings:6,nutrition:{},ingredients:[blank()]};
+  draft=m?structuredClone(m):{id:uid(),name:'',photo:'',servings:6,nutrition:{},ingredients:[blank()]};
   $('edTitle').textContent=isNew?'Add meal':'Edit meal';renderEditor();$('editor').showModal();$('editor').scrollTop=0}
 const blank=()=>({id:uid(),name:'',amount:null,unit:'g',buy:true});
 function commit(closing){if(!draft)return;
@@ -485,8 +527,7 @@ function parseImport(text){
     if(!m||typeof m.name!=='string'||!m.name.trim())throw Error(who+'"name" is missing.');
     if(!Array.isArray(m.ingredients)||!m.ingredients.length)throw Error(who+'"ingredients" is missing or empty.');
     const nutrition={};for(const [k] of NUT){const v=num(m.nutrition?.[k]);if(v!=null)nutrition[k]=v}
-    return{id:uid(),name:m.name.trim(),emoji:typeof m.emoji==='string'&&m.emoji.trim()&&m.emoji.length<16?m.emoji.trim():'🍽️',
-      photo:/^https:\/\//.test(m.photo)?m.photo:'',servings:num(m.servings)||6,nutrition,
+    return{id:uid(),name:m.name.trim(),photo:/^https:\/\//.test(m.photo)?m.photo:'',servings:num(m.servings)||6,nutrition,
       ingredients:m.ingredients.map((i,x)=>{
         if(!i||typeof i.name!=='string'||!i.name.trim())throw Error(`${who}ingredient ${x+1} has no "name".`);
         return{id:uid(),name:i.name.trim(),amount:num(i.amount),unit:i.unit==null?'':String(i.unit).trim(),buy:i.buy!==false}})}})}
