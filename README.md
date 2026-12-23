@@ -39,13 +39,13 @@ Photos are linked for personal use and belong to their owners: lidl.rs, cenoteka
 | In the app | Source | File |
 |---|---|---|
 | pileći karabatak | Lidl | ab4e8353539f4966bd252fd628b988cb.png |
-| piletina | Lidl | ff1c5f97e74b4a75a7ba32d093437ec2.png |
+| piletina | Cenoteka | 2023/11/pileci-file-1kg-65553a8e4361d.jpeg |
 | crni luk | Lidl | a815e1eca09b42e2abb60078d9ec961d.png |
 | jaja | Lidl | 3a98bed331c1477f8026361450123787.png |
 | mleko | Lidl | f9897dc6e84c4cb6b63fd708381d2c92.png |
 | paradajz | Lidl | c2c7e6870ffc479abf329d0f9dc7e8b0.png |
 | zelena salata | Lidl | 3dd060733b1149b4aea6e47d0fb3798d.png |
-| grčki jogurt | Lidl | ba72698de7484074a7738c8432c42e44.png |
+| grčki jogurt | Cenoteka | https://api.cenoteka.rs/uploads/cache/product_medium/uploads/2026/02/grcki-jogurt-pilos-400g-698ce4cf7c6b6.jpeg |
 | kačkavalj | Lidl | 14c6551f6bee4ae2b6f4d60a000b580c.png |
 | šunka | Lidl | 2385b516f88b4486a218bc0b386ed92e.png |
 | paradajz sos | Lidl | 4789ce07a7d94157900125d8a1cd8b93.png |
@@ -55,7 +55,7 @@ Photos are linked for personal use and belong to their owners: lidl.rs, cenoteka
 | limun | Lidl | f9da6fa3f0a245649f0e37919ca99f70.png |
 | sir | Lidl | 40685db11b4f4c2ea92c2a4af1574d07.png |
 | kobasice | Lidl | f07651cb49844ef1a755fa1626a261e1.png |
-| pavlaka za kuvanje | Lidl | 95f54cd39a964ebbaad1cde93cebe211.png |
+| pavlaka za kuvanje | Cenoteka | 2026/02/pavlaka-za-kuvanje-pilos-20-mm-500ml-6990f8b097c66.png |
 | riža | KeepItFit | https://keepitfit.rs/assets/img/food/1408_golden-sun-golden-sun-pirinac-dugog-zrna.png |
 | začin c | Cenoteka | 2023/11/zacin-c-500g-655521f6272e9.jpeg |
 | šampinjoni | Cenoteka | 2023/11/sampinjoni-400g-6555676dd1276.jpeg |
@@ -73,8 +73,8 @@ Photos are linked for personal use and belong to their owners: lidl.rs, cenoteka
 | kečap | Lidl | bd4662ab8aff489bb5dd85aab41f47a8.png |
 | mlevena paprika | Cenoteka | 2026/03/slatka-paprika-aleva-100g-69c3ad3d9aade.jpeg |
 | njoke | Wikimedia Commons | Flickr - cyclonebill - Gnocchi.jpg |
-| gauda | Wikimedia Commons | Gouda cheese slices.jpg |
-| rendani sir | Wikimedia Commons | Flickr - cyclonebill - Parmesan.jpg |
+| gauda | Cenoteka | 2026/02/sir-pilos-gauda-u-listicima-300g-698f922bca342.jpeg |
+| rendani sir | Cenoteka | 2026/02/mozzarella-rendana-milbona-250g-69864f6b848af.png |
 | lepinjice | Wikimedia Commons | バンズ (6912353717).jpg |
 | soja sos | Wikimedia Commons | Soy sauce 2.jpg |
 | špargla | TheMealDB | asparagus.png |
@@ -98,7 +98,9 @@ Photos are linked for personal use and belong to their owners: lidl.rs, cenoteka
 | paradajz u konzervi | TheMealDB | tinned_tomatos.png |
 | so | TheMealDB | salt.png |
 | mlinci | TheMealDB | lasagne_sheets.png |
-| karfiol | Wikimedia Commons | Cauliflower (9087687983).jpg |
+| karfiol | Wikimedia Commons | Chou-fleur 02.jpg |
+| skyr | Cenoteka | 2025/12/jogurt-pilos-skyr-natur-500g-6948fec9c152a.png |
+| pileće grudi | Cenoteka | 2023/11/pileci-file-1kg-65553a8e4361d.jpeg |
 
 Meals are matched by dish type:
 

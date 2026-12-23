@@ -195,13 +195,13 @@ const LIDL='https://www.lidl.rs/assets/gcp', CENO='https://api.cenoteka.rs/uploa
 // Product photos from Lidl Srbija, Cenoteka, KeepItFit, TheMealDB and Wikimedia Commons. Any product with the same name uses the same photo.
 const PRODUCT_PHOTOS={
   'pileći karabatak':LIDL+'ab4e8353539f4966bd252fd628b988cb.png',
-  'piletina':LIDL+'ff1c5f97e74b4a75a7ba32d093437ec2.png',
+  'piletina':CENO+'2023/11/pileci-file-1kg-65553a8e4361d.jpeg',
   'crni luk':LIDL+'a815e1eca09b42e2abb60078d9ec961d.png',
   'jaja':LIDL+'3a98bed331c1477f8026361450123787.png',
   'mleko':LIDL+'f9897dc6e84c4cb6b63fd708381d2c92.png',
   'paradajz':LIDL+'c2c7e6870ffc479abf329d0f9dc7e8b0.png',
   'zelena salata':LIDL+'3dd060733b1149b4aea6e47d0fb3798d.png',
-  'grčki jogurt':LIDL+'ba72698de7484074a7738c8432c42e44.png',
+  'grčki jogurt':'https://api.cenoteka.rs/uploads/cache/product_medium/uploads/2026/02/grcki-jogurt-pilos-400g-698ce4cf7c6b6.jpeg',
   'kačkavalj':LIDL+'14c6551f6bee4ae2b6f4d60a000b580c.png',
   'šunka':LIDL+'2385b516f88b4486a218bc0b386ed92e.png',
   'paradajz sos':LIDL+'4789ce07a7d94157900125d8a1cd8b93.png',
@@ -211,7 +211,7 @@ const PRODUCT_PHOTOS={
   'limun':LIDL+'f9da6fa3f0a245649f0e37919ca99f70.png',
   'sir':LIDL+'40685db11b4f4c2ea92c2a4af1574d07.png',
   'kobasice':LIDL+'f07651cb49844ef1a755fa1626a261e1.png',
-  'pavlaka za kuvanje':LIDL+'95f54cd39a964ebbaad1cde93cebe211.png',
+  'pavlaka za kuvanje':CENO+'2026/02/pavlaka-za-kuvanje-pilos-20-mm-500ml-6990f8b097c66.png',
   'riža':'https://keepitfit.rs/assets/img/food/1408_golden-sun-golden-sun-pirinac-dugog-zrna.png',
   'začin c':CENO+'2023/11/zacin-c-500g-655521f6272e9.jpeg',
   'šampinjoni':CENO+'2023/11/sampinjoni-400g-6555676dd1276.jpeg',
@@ -229,8 +229,8 @@ const PRODUCT_PHOTOS={
   'kečap':LIDL+'bd4662ab8aff489bb5dd85aab41f47a8.png',
   'mlevena paprika':CENO+'2026/03/slatka-paprika-aleva-100g-69c3ad3d9aade.jpeg',
   'njoke':wiki('Flickr - cyclonebill - Gnocchi.jpg'),
-  'gauda':wiki('Gouda cheese slices.jpg'),
-  'rendani sir':wiki('Flickr - cyclonebill - Parmesan.jpg'),
+  'gauda':CENO+'2026/02/sir-pilos-gauda-u-listicima-300g-698f922bca342.jpeg',
+  'rendani sir':CENO+'2026/02/mozzarella-rendana-milbona-250g-69864f6b848af.png',
   'lepinjice':wiki('バンズ (6912353717).jpg'),
   'soja sos':wiki('Soy sauce 2.jpg'),
   'špargla':DB+'asparagus.png',
@@ -254,7 +254,9 @@ const PRODUCT_PHOTOS={
   'paradajz u konzervi':DB+'tinned_tomatos.png',
   'so':DB+'salt.png',
   'mlinci':DB+'lasagne_sheets.png',
-  'karfiol':wiki('Cauliflower (9087687983).jpg')
+  'karfiol':wiki('Chou-fleur 02.jpg'),
+  'skyr':CENO+'2025/12/jogurt-pilos-skyr-natur-500g-6948fec9c152a.png',
+  'pileće grudi':CENO+'2023/11/pileci-file-1kg-65553a8e4361d.jpeg'
 };
 // Meals get a photo of the general dish: the first word match wins, so new and imported meals are covered too.
 const MEAL_PHOTOS=[
@@ -284,7 +286,8 @@ const MEAL_PHOTOS=[
 // Rough values per 100 g as bought: [kcal, protein, carbs, fat, grams per piece/pack].
 // For bottles and jars the grams are what one recipe uses, not the whole bottle.
 const FOOD={
-'njoke':[160,4,34,.6],'pileći karabatak':[140,13,0,9.5],'piletina':[140,20,0,6.5],'crni luk':[40,1.1,9,.1],'pavlaka za kuvanje':[110,3,4.5,10],
+'pileće grudi':[110,23,0,1.5],'skyr':[63,11,4,.2],
+'njoke':[160,4,34,.6],'pileći karabatak':[140,13,0,9.5],'piletina':[140,20,0,6.5],'crni luk':[40,1.1,9,.1],'pavlaka za kuvanje':[206,3,3.6,20],
 'šampinjoni':[22,3.1,3.3,.3],'začin c':[0,0,0,0,0],'lepinjice':[270,9,49,4,{kom:80}],'pljeskavice':[230,17,2,17,{kom:120}],'šitake':[34,2.2,6.8,.5],
 'jaja':[143,12.6,.7,9.5,{kom:55}],'spanać':[23,2.9,3.6,.4],'mleko':[60,3.2,4.7,3.2],'gauda':[356,25,2,27],'riža':[360,7,79,.7],
 'mleveno meso':[230,18,0,17],'mlevena junetina':[215,19,0,15],'kupus':[25,1.3,5.8,.1],'paradajz':[18,.9,3.9,.2],'burger sos':[380,1,14,35,{fla:180}],
@@ -303,14 +306,14 @@ const STARTER=[
 ['Burgeri sa jajima','lepinjice|6|kom;pljeskavice|6|kom;šitake|300|g;jaja|6|kom;spanać|200|g;mleko|200|ml;gauda|200|g'],
 ['Burger salata','riža|400|g;mleveno meso|800|g;kupus|500|g;paradajz|400|g;crni luk|150|g;burger sos|1|flaša'],
 ['Shawarme','pileći karabatak|1.2|kg;pomfrit|1|kg;zelena salata|1|kom;paradajz|400|g;grčki jogurt|400|g;začini za shawarmu||;tortilje|6|kom'],
-['Pizza','brašno|900|g;kvasac|2|kesice;paradajz u konzervi|800|g;kačkavalj|500|g;šampinjoni|300|g;šunka|300|g'],
-['Chilli','mleveno meso|900|g;pasulj|2|konzerve;paradajz sos|700|g;crni luk|300|g;kukuruz|2|konzerve'],
-['Burrito','mleveno meso|700|g;crni luk|200|g;crni pasulj|2|konzerve;riža|300|g;tortilje|6|kom;seckani paradajz|400|g;rendani sir|200|g;pavlaka|300|g;salsa|1|tegla'],
+['Pizza','brašno|900|g;kvasac|2|kesice;paradajz u konzervi|800|g;kačkavalj|500|g;šampinjoni|300|g;skyr|400|g'],
+['Chilli','mleveno meso|900|g;pasulj|1|konzerva;paradajz sos|700|g;crni luk|300|g;kukuruz|1|konzerva'],
+['Burrito','mleveno meso|700|g;crni luk|200|g;crni pasulj|1|konzerva;riža|300|g;tortilje|6|kom;seckani paradajz|400|g;rendani sir|200|g;grčki jogurt|300|g'],
 ['Riba u rerni','riblji fileti|1|kg;krompir|1.5|kg;limun|2|kom;maslinovo ulje|1|flaša;špargla|500|g'],
 ['Lazanja','mlinci|400|g;mleveno meso|800|g;crni luk|200|g;sir|300|g;paradajz sos|700|g;spanać|300|g'],
-['Kari piletina','piletina|900|g;crni luk|300|g;paradajz sos|500|g;kari začin||;riža|450|g;mlevena paprika||;karfiol|600|g'],
-['Slatko-kisela piletina','piletina|900|g;crni luk|200|g;paprike|500|g;soja sos|1|flaša;sirće|1|flaša;kečap|1|flaša;riža|450|g'],
-['☆ Kuskus i meso','mlevena junetina|800|g;leblebije|2|konzerve;paradajz sos|500|g;začini||;crni luk|200|g;kuskus|500|g;grčki jogurt|400|g'],
+['Kari piletina','pileće grudi|900|g;crni luk|300|g;paradajz sos|500|g;kari začin||;riža|450|g;mlevena paprika||;karfiol|600|g'],
+['Slatko-kisela piletina','pileće grudi|900|g;crni luk|200|g;paprike|500|g;soja sos|1|flaša;sirće|1|flaša;kečap|1|flaša;riža|450|g'],
+['☆ Kuskus i meso','mlevena junetina|800|g;leblebije|1|konzerva;paradajz sos|500|g;začini||;crni luk|200|g;kuskus|500|g;grčki jogurt|400|g'],
 ['☆ Kobasice i riža','kobasice|800|g;riža|450|g;crni luk|200|g;zamrznuto povrće|600|g;kokošja kocka|1|pakovanje']
 ];
 const FORMAT=`{
@@ -355,9 +358,21 @@ const loadPhotos=()=>new Promise((ok,no)=>{const r=db.transaction('photos').obje
 const save=()=>put('kv','state',state).catch(()=>toast('Could not save. Is the phone storage full?'));
 
 function starterState(){
-  return {shop:[],meals:STARTER.map(([name,list])=>({id:uid(),name,photo:'',servings:6,nutrition:{},
+  return {v:2,shop:[],meals:STARTER.map(([name,list])=>({id:uid(),name,photo:'',servings:6,nutrition:{},
     ingredients:(list+';'+HOME).split(';').map(s=>{const [n,a,u,h]=s.split('|');return{id:uid(),name:n,amount:a?+a:null,unit:u||'',buy:h!=='home'}})}))};
 }
+
+// One-time recipe changes for starter meals that are already saved on the phone. Everything else stays as edited.
+function updateStarters(){
+  const names=new Set(STARTER.map(([n])=>key(n)));
+  for(const m of state.meals){const k=key(m.name);if(!names.has(k))continue;
+    const has=n=>m.ingredients.some(i=>key(i.name)===n),drop=n=>m.ingredients=m.ingredients.filter(i=>key(i.name)!==n);
+    for(const i of m.ingredients)if(i.amount===2&&key(i.unit)==='konzerve'){i.amount=1;i.unit='konzerva'}
+    if(k==='pizza'){const at=m.ingredients.findIndex(i=>key(i.name)==='šunka');drop('šunka');
+      if(!has('skyr'))m.ingredients.splice(at<0?0:at,0,{id:uid(),name:'skyr',amount:400,unit:'g',buy:true})}
+    if(k==='burrito'){drop('salsa');for(const i of m.ingredients)if(key(i.name)==='pavlaka')i.name='grčki jogurt'}
+    if(k==='kari piletina'||k==='slatko-kisela piletina')for(const i of m.ingredients)if(key(i.name)==='piletina')i.name='pileće grudi'}
+  state.v=2}
 
 /* ───────── SMALL HELPERS ───────── */
 function h(tag,props,...kids){const e=document.createElement(tag);
@@ -566,6 +581,7 @@ $('tabShopping').onclick=()=>show('shopping');
   try{db=await openDb();state=await get('kv','state');await loadPhotos()}
   catch{document.querySelector('main').textContent='The app cannot save data in this browser. Open it in normal Chrome, not in an incognito tab.';return}
   if(!state){state=starterState();await save()}
+  else if(!(state.v>=2)){updateStarters();await save()}
   if(state.shop.length&&state.shop.every(i=>i.done)){state.shop=[];save()}
   renderMeals();renderShop();
   navigator.storage?.persist?.();
