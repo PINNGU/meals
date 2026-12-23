@@ -190,8 +190,9 @@ pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui
 'use strict';
 /* ───────── STARTER DATA ───────── */
 const LIDL='https://www.lidl.rs/assets/gcp', CENO='https://api.cenoteka.rs/uploads/cache/product_small/uploads/',
+  DB='https://www.themealdb.com/images/ingredients/', DISH='https://www.themealdb.com/images/media/meals/',
   WIKI='https://commons.wikimedia.org/wiki/Special:FilePath/', wiki=f=>WIKI+encodeURIComponent(f)+'?width=500';
-// Product photos from Lidl Srbija, Cenoteka, KeepItFit and Wikimedia Commons. Any product with the same name uses the same photo.
+// Product photos from Lidl Srbija, Cenoteka, KeepItFit, TheMealDB and Wikimedia Commons. Any product with the same name uses the same photo.
 const PRODUCT_PHOTOS={
   'pileći karabatak':LIDL+'ab4e8353539f4966bd252fd628b988cb.png',
   'piletina':LIDL+'ff1c5f97e74b4a75a7ba32d093437ec2.png',
@@ -221,7 +222,7 @@ const PRODUCT_PHOTOS={
   'pasulj':CENO+'2026/01/crveni-pasulj-freshona-425ml-69791cd08a20a.webp',
   'tortilje':CENO+'2026/10/novo-tortilla-mexicana-original-8kom-320g-6ac49063d73ee.png',
   'pljeskavice':CENO+'2024/04/jokic-dry-aged-burger-400g-661438b511795.png',
-  'mleveno meso':wiki('Hackfleisch-1.jpg'),
+  'mleveno meso':DB+'minced_beef.png',
   'riblji fileti':CENO+'2023/11/oslic-1kg-65553d8910ba4.jpeg',
   'maslinovo ulje':CENO+'2023/11/maslinovo-ulje-monini-extra-virgin-1l-655521bff1ab2.jpeg',
   'ulje':CENO+'2025/07/ulje-dijamant-1l-6883303779dc9.webp',
@@ -232,7 +233,7 @@ const PRODUCT_PHOTOS={
   'rendani sir':wiki('Flickr - cyclonebill - Parmesan.jpg'),
   'lepinjice':wiki('バンズ (6912353717).jpg'),
   'soja sos':wiki('Soy sauce 2.jpg'),
-  'špargla':wiki('Asparagus Prepped for Cooking.jpg'),
+  'špargla':DB+'asparagus.png',
   'začini':wiki('Set of Spices.jpg'),
   'začini za shawarmu':wiki('Set of Spices.jpg'),
   'šitake':wiki('Fresh shiitake mushrooms.jpg'),
@@ -244,25 +245,42 @@ const PRODUCT_PHOTOS={
   'kari začin':wiki('CurryPowder jar.jpg'),
   'paprike':wiki('Yellow, orange and red bell peppers.jpg'),
   'sirće':CENO+'2023/11/alkoholno-sirce-nectar-1l-65553d19518b2.jpeg',
-  'mlevena junetina':wiki('Hackfleisch-1.jpg'),
-  'kuskus':wiki('Couscous.jpg'),
-  'kokošja kocka':wiki('Brühwürfel-1.jpg'),
-  'biber':CENO+'2024/03/biber-c-crni-mleveni-5g-6608495f69338.png'
+  'mlevena junetina':DB+'minced_beef.png',
+  'kuskus':DB+'couscous.png',
+  'kokošja kocka':DB+'chicken_stock_cube.png',
+  'biber':CENO+'2024/03/biber-c-crni-mleveni-5g-6608495f69338.png',
+  'salsa':DB+'salsa.png',
+  'seckani paradajz':DB+'diced_tomatoes.png',
+  'paradajz u konzervi':DB+'tinned_tomatos.png',
+  'so':DB+'salt.png',
+  'mlinci':DB+'lasagne_sheets.png',
+  'karfiol':wiki('Cauliflower (9087687983).jpg')
 };
-const MEAL_PHOTOS={
-  'njoke sa pečurkama':wiki('Gnocchi mit Rucola und Pilzen (5370762286).jpg'),
-  'burgeri sa jajima':wiki('Mushroom cheeseburger.jpg'),
-  'burger salata':wiki("Taco salad at McLoone's Pier House.jpg"),
-  'shawarme':wiki('Beef Shawarma.jpg'),
-  'pizza':wiki('Sausage, mushroom, onion, jalapeno pizza.jpg'),
-  'chilli':wiki('Chili con carne 1.jpg'),
-  'burrito':wiki('Bean and cheese burrito.jpg'),
-  'riba u rerni':wiki('100 gram fish fillet (115 grams raw weight).JPG'),
-  'lazanja':wiki('Lasagna.jpg'),
-  'kari piletina':wiki('Chicken curry and rice.jpg'),
-  'slatko-kisela piletina':wiki('Sweet and Sour Chicken.JPG'),
-  '☆ kuskus i meso':wiki('Grillspyd med couscous (6420125781).jpg')
-};
+// Meals get a photo of the general dish: the first word match wins, so new and imported meals are covered too.
+const MEAL_PHOTOS=[
+  [/njok|gnocchi/,wiki('Flickr - cyclonebill - Gnocchi.jpg')], // Gnocchi
+  [/burger sal|burger bowl|tako sal/,wiki("Taco salad at McLoone's Pier House.jpg")], // Taco salad
+  [/burger|pljeskavic/,DISH+'44bzep1761848278.jpg'], // Burger
+  [/shawarm|šavarm|šaurm|giros|gyros/,DISH+'hcg6l91763596970.jpg'], // Chicken shawarma
+  [/pizza|pica/,DISH+'x0lk931587671540.jpg'], // Pizza Margherita
+  [/chil+i|čili/,wiki('Chili con carne 1.jpg')], // Chili con carne
+  [/burrito|burito/,wiki('Burrito.JPG')], // Burrito
+  [/lazanj|lasagn/,DISH+'wtsvxx1511296896.jpg'], // Lasagne
+  [/slatko.?kisel/,DISH+'arzs741766434335.jpg'], // Sweet and sour chicken
+  [/(^| )kari( |$)|curry/,DISH+'yxsurp1511304301.jpg'], // Chicken curry
+  [/kuskus|couscous/,DISH+'qxytrx1511304021.jpg'], // Chicken couscous
+  [/kobasic/,DISH+'fk80jp1763280767.jpg'], // Chorizo and chicken rice
+  [/(^| )rib[aelu]( |$)|losos|oslić|pastrmk/,DISH+'1548772327.jpg'], // Baked salmon
+  [/bolonj|bolonez|špaget/,DISH+'sutysw1468247559.jpg'], // Spaghetti bolognese
+  [/karbonar/,DISH+'llcbn01574260722.jpg'], // Spaghetti carbonara
+  [/musak/,DISH+'ctg8jd1585563097.jpg'], // Moussaka
+  [/sarm/,DISH+'q8sp3j1593349686.jpg'], // Cabbage rolls
+  [/gulaš/,DISH+'n1hcou1628770088.jpg'], // Goulash
+  [/ćevap/,DISH+'vc08jn1628769553.jpg'], // Cevapi
+  [/omlet/,DISH+'yvpuuy1511797244.jpg'], // French omelette
+  [/stroganof/,DISH+'svprys1511176755.jpg'], // Beef stroganoff
+  [/pil.*(riž|pirin)/,DISH+'wuyd2h1765655837.jpg'], // Chicken fried rice
+];
 // Rough values per 100 g as bought: [kcal, protein, carbs, fat, grams per piece/pack].
 // For bottles and jars the grams are what one recipe uses, not the whole bottle.
 const FOOD={
@@ -357,7 +375,7 @@ function pic(photoKey,url,pack){
     img.onerror=()=>img.remove();
     img.src=src;box.append(img)}
   return box}
-const mealUrl=m=>m.photo||MEAL_PHOTOS[key(m.name)]||'';
+const mealUrl=m=>m.photo&&!m.photo.startsWith(WIKI)?m.photo:(MEAL_PHOTOS.find(([r])=>r.test(key(m.name)))||[,''])[1];
 const mealPic=m=>pic('meal:'+m.id,mealUrl(m));
 const prodPic=n=>{const u=PRODUCT_PHOTOS[key(n)];return pic('prod:'+key(n),u,u&&!u.startsWith(WIKI))};
 

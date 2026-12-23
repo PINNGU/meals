@@ -34,7 +34,7 @@ For several meals use a list: `[ {...}, {...} ]`.
 
 ## Photo sources
 
-Photos are linked for personal use and belong to their owners. Product photos: lidl.rs, cenoteka.rs, keepitfit.rs. Others: Wikimedia Commons; open `https://commons.wikimedia.org/wiki/File:NAME` for the author and licence.
+Photos are linked for personal use and belong to their owners: lidl.rs, cenoteka.rs, keepitfit.rs, themealdb.com and Wikimedia Commons (open `https://commons.wikimedia.org/wiki/File:NAME` for author and licence).
 
 | In the app | Source | File |
 |---|---|---|
@@ -56,6 +56,7 @@ Photos are linked for personal use and belong to their owners. Product photos: l
 | sir | Lidl | 40685db11b4f4c2ea92c2a4af1574d07.png |
 | kobasice | Lidl | f07651cb49844ef1a755fa1626a261e1.png |
 | pavlaka za kuvanje | Lidl | 95f54cd39a964ebbaad1cde93cebe211.png |
+| riža | KeepItFit | https://keepitfit.rs/assets/img/food/1408_golden-sun-golden-sun-pirinac-dugog-zrna.png |
 | začin c | Cenoteka | 2023/11/zacin-c-500g-655521f6272e9.jpeg |
 | šampinjoni | Cenoteka | 2023/11/sampinjoni-400g-6555676dd1276.jpeg |
 | kupus | Cenoteka | 2023/11/kupus-mladi-1kg-655522ed57580.jpeg |
@@ -65,7 +66,7 @@ Photos are linked for personal use and belong to their owners. Product photos: l
 | pasulj | Cenoteka | 2026/01/crveni-pasulj-freshona-425ml-69791cd08a20a.webp |
 | tortilje | Cenoteka | 2026/10/novo-tortilla-mexicana-original-8kom-320g-6ac49063d73ee.png |
 | pljeskavice | Cenoteka | 2024/04/jokic-dry-aged-burger-400g-661438b511795.png |
-| mleveno meso | Wikimedia Commons | Hackfleisch-1.jpg |
+| mleveno meso | TheMealDB | minced_beef.png |
 | riblji fileti | Cenoteka | 2023/11/oslic-1kg-65553d8910ba4.jpeg |
 | maslinovo ulje | Cenoteka | 2023/11/maslinovo-ulje-monini-extra-virgin-1l-655521bff1ab2.jpeg |
 | ulje | Cenoteka | 2025/07/ulje-dijamant-1l-6883303779dc9.webp |
@@ -76,7 +77,7 @@ Photos are linked for personal use and belong to their owners. Product photos: l
 | rendani sir | Wikimedia Commons | Flickr - cyclonebill - Parmesan.jpg |
 | lepinjice | Wikimedia Commons | バンズ (6912353717).jpg |
 | soja sos | Wikimedia Commons | Soy sauce 2.jpg |
-| špargla | Wikimedia Commons | Asparagus Prepped for Cooking.jpg |
+| špargla | TheMealDB | asparagus.png |
 | začini | Wikimedia Commons | Set of Spices.jpg |
 | začini za shawarmu | Wikimedia Commons | Set of Spices.jpg |
 | šitake | Wikimedia Commons | Fresh shiitake mushrooms.jpg |
@@ -88,20 +89,40 @@ Photos are linked for personal use and belong to their owners. Product photos: l
 | kari začin | Wikimedia Commons | CurryPowder jar.jpg |
 | paprike | Wikimedia Commons | Yellow, orange and red bell peppers.jpg |
 | sirće | Cenoteka | 2023/11/alkoholno-sirce-nectar-1l-65553d19518b2.jpeg |
-| mlevena junetina | Wikimedia Commons | Hackfleisch-1.jpg |
-| kuskus | Wikimedia Commons | Couscous.jpg |
-| kokošja kocka | Wikimedia Commons | Brühwürfel-1.jpg |
+| mlevena junetina | TheMealDB | minced_beef.png |
+| kuskus | TheMealDB | couscous.png |
+| kokošja kocka | TheMealDB | chicken_stock_cube.png |
 | biber | Cenoteka | 2024/03/biber-c-crni-mleveni-5g-6608495f69338.png |
-| njoke sa pečurkama | Wikimedia Commons | Gnocchi mit Rucola und Pilzen (5370762286).jpg |
-| burgeri sa jajima | Wikimedia Commons | Mushroom cheeseburger.jpg |
-| burger salata | Wikimedia Commons | Taco salad at McLoone's Pier House.jpg |
-| shawarme | Wikimedia Commons | Beef Shawarma.jpg |
-| pizza | Wikimedia Commons | Sausage, mushroom, onion, jalapeno pizza.jpg |
-| chilli | Wikimedia Commons | Chili con carne 1.jpg |
-| burrito | Wikimedia Commons | Bean and cheese burrito.jpg |
-| riba u rerni | Wikimedia Commons | 100 gram fish fillet (115 grams raw weight).JPG |
-| lazanja | Wikimedia Commons | Lasagna.jpg |
-| kari piletina | Wikimedia Commons | Chicken curry and rice.jpg |
-| slatko-kisela piletina | Wikimedia Commons | Sweet and Sour Chicken.JPG |
-| ☆ kuskus i meso | Wikimedia Commons | Grillspyd med couscous (6420125781).jpg |
-| riža | KeepItFit | 1408_golden-sun-golden-sun-pirinac-dugog-zrna.png |
+| salsa | TheMealDB | salsa.png |
+| seckani paradajz | TheMealDB | diced_tomatoes.png |
+| paradajz u konzervi | TheMealDB | tinned_tomatos.png |
+| so | TheMealDB | salt.png |
+| mlinci | TheMealDB | lasagne_sheets.png |
+| karfiol | Wikimedia Commons | Cauliflower (9087687983).jpg |
+
+Meals are matched by dish type:
+
+| Dish shown | Source | File |
+|---|---|---|
+| Gnocchi | Wikimedia Commons | Flickr - cyclonebill - Gnocchi.jpg |
+| Taco salad | Wikimedia Commons | Taco salad at McLoone's Pier House.jpg |
+| Burger | TheMealDB | 44bzep1761848278.jpg |
+| Chicken shawarma | TheMealDB | hcg6l91763596970.jpg |
+| Pizza Margherita | TheMealDB | x0lk931587671540.jpg |
+| Chili con carne | Wikimedia Commons | Chili con carne 1.jpg |
+| Burrito | Wikimedia Commons | Burrito.JPG |
+| Lasagne | TheMealDB | wtsvxx1511296896.jpg |
+| Sweet and sour chicken | TheMealDB | arzs741766434335.jpg |
+| Chicken curry | TheMealDB | yxsurp1511304301.jpg |
+| Chicken couscous | TheMealDB | qxytrx1511304021.jpg |
+| Chorizo and chicken rice | TheMealDB | fk80jp1763280767.jpg |
+| Baked salmon | TheMealDB | 1548772327.jpg |
+| Spaghetti bolognese | TheMealDB | sutysw1468247559.jpg |
+| Spaghetti carbonara | TheMealDB | llcbn01574260722.jpg |
+| Moussaka | TheMealDB | ctg8jd1585563097.jpg |
+| Cabbage rolls | TheMealDB | q8sp3j1593349686.jpg |
+| Goulash | TheMealDB | n1hcou1628770088.jpg |
+| Cevapi | TheMealDB | vc08jn1628769553.jpg |
+| French omelette | TheMealDB | yvpuuy1511797244.jpg |
+| Beef stroganoff | TheMealDB | svprys1511176755.jpg |
+| Chicken fried rice | TheMealDB | wuyd2h1765655837.jpg |
