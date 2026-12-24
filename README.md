@@ -113,6 +113,8 @@ Photos are linked for personal use and belong to their owners: lidl.rs, cenoteka
 | skyr | Cenoteka | 2025/12/jogurt-pilos-skyr-natur-500g-6948fec9c152a.png |
 | pileće grudi | Cenoteka | 2023/11/pileci-file-1kg-65553a8e4361d.jpeg |
 
+The "Add item" list is `LIDL_ITEMS` in `index.html`; its photos come from lidl.rs and cenoteka.rs.
+
 Meals are matched by dish type:
 
 | Dish shown | Source | File |

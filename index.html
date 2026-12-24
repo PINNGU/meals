@@ -6,15 +6,25 @@
 <title>Meals</title>
 <meta name="description" content="Tap a meal, get its shopping list.">
 <meta name="theme-color" content="#f1f4f2">
+<script>/* dark mode: follows the phone until you choose */
+(()=>{let t;try{t=localStorage.getItem("theme")}catch{}window.setTheme=x=>{document.documentElement.dataset.theme=x;document.querySelector("meta[name=theme-color]").content=x==="dark"?"#0f1512":"#f1f4f2"};
+const m=matchMedia("(prefers-color-scheme: dark)");setTheme(t||(m.matches?"dark":"light"));m.addEventListener("change",e=>{try{t=localStorage.getItem("theme")}catch{}if(!t)setTheme(e.matches?"dark":"light")})})()</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
   color-scheme:light;
-  --bg:#f1f4f2; --card:#fff; --ink:#16251d; --soft:#56655d; --line:#d5ddd8;
-  --beet:#9b1b4d; --beet-soft:#f7e3ec; --night:#101a15;
+  --bg:#f1f4f2; --card:#fff; --ink:#16251d; --soft:#56655d; --line:#d5ddd8; --field:#fff; --code:#e3e9e5; --ph:#dfe6e2;
+  --beet:#9b1b4d; --beet-ink:#9b1b4d; --beet-soft:#f7e3ec; --danger:#a3161c; --danger-line:#e3b9bb;
+  --night:#101a15; --toast:#101a15; --off:#84918a;
   --bar:68px; --safe:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0f1512; --card:#1b2420; --ink:#e8efeb; --soft:#a4b3ab; --line:#36443d; --field:#121a16; --code:#1b2420; --ph:#26312c;
+  --beet:#b0275c; --beet-ink:#f59abd; --beet-soft:#401a2a; --danger:#ff9a96; --danger-line:#6b3535;
+  --night:#0a0f0c; --toast:#33423b; --off:#5c6a63;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -22,7 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,Robo
   padding-bottom:calc(var(--bar) + var(--safe) + 16px);-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--beet);outline-offset:2px}
+:focus-visible{outline:3px solid var(--beet-ink);outline-offset:2px}
 [hidden]{display:none!important}
 h1,h2,h3,p{margin:0}
 main{max-width:960px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 14px 0}
@@ -33,7 +43,7 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 
 .btn{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:650}
 .btn.main{background:var(--beet);border-color:var(--beet);color:#fff}
-.btn.danger{color:#a3161c;border-color:#e3b9bb}
+.btn.danger{color:var(--danger);border-color:var(--danger-line)}
 .btn.danger.solid{background:#a3161c;border-color:#a3161c;color:#fff}
 .actions .btn{flex:1;padding:0 8px}
 
@@ -50,7 +60,7 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .n::first-letter{text-transform:uppercase}
 .label small{display:block;font-size:15px;font-weight:450;color:var(--soft);margin-top:2px}
 
-.pic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;overflow:hidden;flex:none;background:#dfe6e2}
+.pic{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1;overflow:hidden;flex:none;background:var(--ph)}
 .pic span{font-size:14px;font-weight:600;color:var(--soft);padding:6px;text-align:center}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
 .pic img.ok{opacity:1}
@@ -64,6 +74,27 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .done .label{position:relative;z-index:1;color:#fff}
 .done .label small{color:#d3ddd7}
 
+.qtyn{position:absolute;z-index:2;top:8px;right:8px;min-width:48px;height:48px;padding:0 10px;border-radius:24px;display:grid;place-items:center;
+  background:var(--beet);color:#fff;font-size:29px;font-weight:800;line-height:1;box-shadow:0 0 0 3px var(--card)}
+.done .qtyn{opacity:.6}
+.label .last{font-size:13px}
+.bar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.icon{width:48px;height:48px;margin:-8px -8px 0 0;border:0;border-radius:12px;background:none;color:var(--soft);display:grid;place-items:center;flex:none}
+.icon svg{width:24px}
+#shopping .actions{margin-top:0}
+.find{position:sticky;top:69px;z-index:2;background:var(--bg);padding:12px 14px 10px}
+.find input{margin:0}
+#findList{padding:0 14px 40px;display:grid;gap:8px}
+.hit{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:8px;content-visibility:auto;contain-intrinsic-size:auto 72px}
+.hit .pic{border-radius:8px}
+.hit .pic span{font-size:0}
+.hit b{display:block;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+.hit b::first-letter{text-transform:uppercase}
+.hit small{color:var(--soft);font-size:14px}
+.step{display:flex;align-items:center}
+.step button{width:48px;height:48px;border:0;border-radius:12px;background:var(--beet-soft);color:var(--beet-ink);font-size:26px;font-weight:700;line-height:1}
+.step output{min-width:32px;text-align:center;font-weight:800;font-size:18px}
+
 .empty{text-align:center;padding:64px 20px;color:var(--soft)}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 .empty .btn{margin-top:18px;color:var(--ink)}
@@ -71,13 +102,13 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
 nav div{display:flex;max-width:960px;margin:auto;height:var(--bar);padding:8px 14px;gap:8px}
 nav button{flex:1;border:0;border-radius:12px;background:none;font-weight:700;font-size:17px;color:var(--soft)}
-nav button[aria-current=page]{background:var(--beet-soft);color:var(--beet)}
+nav button[aria-current=page]{background:var(--beet-soft);color:var(--beet-ink)}
 #badge{display:inline-block;min-width:24px;padding:0 7px;margin-left:6px;border-radius:12px;background:var(--beet);color:#fff;font-size:14px;line-height:24px}
 
 #toast{position:fixed;inset:auto 14px calc(var(--bar) + var(--safe) + 12px);width:auto;max-width:520px;margin:0 auto;border:0;border-radius:14px;
-  padding:6px 6px 6px 16px;background:var(--night);color:#fff}
+  padding:6px 6px 6px 16px;background:var(--toast);color:#fff}
 #toast:popover-open{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
-#toast button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#2c3b33;color:#fff;font-weight:700}
+#toast button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-weight:700}
 
 dialog{border:0;padding:0;color:inherit;background:var(--bg)}
 dialog::backdrop{background:rgba(16,26,21,.55)}
@@ -91,10 +122,10 @@ dialog.sheet{width:100%;max-width:640px;margin:auto auto 0;border-radius:20px 20
 .body{padding:16px 14px 40px;display:grid;gap:22px}
 .body h3{font-size:18px;margin-bottom:8px}
 label.f{display:block;font-size:14px;font-weight:600;color:var(--soft)}
-input[type=text],textarea{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:16px;font-weight:450;margin-top:4px}
-input::placeholder{color:#6d7a73}
+input[type=text],input[type=search],textarea{width:100%;min-height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font-size:16px;font-weight:450;margin-top:4px}
+input::placeholder{color:var(--soft)}
 .head{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
-.photo{display:block;width:100%;padding:0;border:0;background:none;text-align:center;font-size:14px;font-weight:650;color:var(--beet)}
+.photo{display:block;width:100%;padding:0;border:0;background:none;text-align:center;font-size:14px;font-weight:650;color:var(--beet-ink)}
 .photo .pic{border-radius:14px;margin-bottom:5px}
 .head .stack{display:grid;gap:10px}
 .nut{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -108,14 +139,14 @@ input::placeholder{color:#6d7a73}
 .ing .qty{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;margin-top:8px}
 .ing .row{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .sw{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:600;font-size:15px}
-.sw input{appearance:none;width:46px;height:28px;margin:0;border-radius:14px;background:#84918a;position:relative;flex:none;transition:background .15s}
+.sw input{appearance:none;width:46px;height:28px;margin:0;border-radius:14px;background:var(--off);position:relative;flex:none;transition:background .15s}
 .sw input::before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:var(--beet)}
 .sw input:checked::before{transform:translateX(18px)}
-.link{min-height:48px;border:0;background:none;padding:0 6px;color:#a3161c;font-weight:600;font-size:15px}
+.link{min-height:48px;border:0;background:none;padding:0 6px;color:var(--danger);font-weight:600;font-size:15px}
 textarea{min-height:170px;padding:12px;font:14px/1.45 ui-monospace,monospace;resize:vertical}
-pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-#importError{color:#a3161c;font-weight:600;margin-top:8px}
+pre{margin:0;padding:12px;border-radius:12px;background:var(--code);font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#importError{color:var(--danger);font-weight:600;margin-top:8px}
 .wide{width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -123,8 +154,8 @@ pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui
 <body>
 <main>
   <section id="meals">
-    <h1>Meals</h1>
-    <p class="sub">Tap to add to Shopping. Hold to edit.</p>
+    <div class="bar"><div><h1>Meals</h1><p class="sub">Tap to add to Shopping. Hold to edit.</p></div>
+      <button class="icon" id="theme" aria-label="Switch dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button></div>
     <div class="actions">
       <button class="btn main" id="addMeal">Add meal</button>
       <button class="btn" id="importMeal">Import meal</button>
@@ -135,6 +166,7 @@ pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui
   <section id="shopping" hidden>
     <h1>Shopping</h1>
     <p class="sub" id="shopCount"></p>
+    <div class="actions"><button class="btn main" id="addItem">Add item</button></div>
     <div class="grid" id="shopGrid"></div>
     <div class="empty" id="shopEmpty"><b>Nothing to buy</b>Tap a meal and its Lidl ingredients show up here.<br><button class="btn" id="goMeals">Go to Meals</button></div>
   </section>
@@ -169,6 +201,12 @@ pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui
   </div>
 </dialog>
 
+<dialog class="full" id="finder" aria-labelledby="fiTitle">
+  <div class="top"><h2 id="fiTitle">Add Lidl item</h2><button class="btn main" id="fiDone">Done</button></div>
+  <div class="find"><input type="search" id="findText" placeholder="Search, for example jogurt" aria-label="Search Lidl items" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>
+  <div id="findList"></div>
+</dialog>
+
 <dialog class="sheet" id="photoSheet" aria-labelledby="phTitle">
   <h2 id="phTitle">Photo</h2><p class="hint" id="phNote" style="margin:0"></p>
   <div class="stack">
@@ -191,6 +229,7 @@ pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui
 
 <script>
 'use strict';
+const key=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 /* ───────── STARTER DATA ───────── */
 const LIDL='https://www.lidl.rs/assets/gcp', CENO='https://api.cenoteka.rs/uploads/cache/product_small/uploads/',
   DB='https://www.themealdb.com/images/ingredients/', DISH='https://www.themealdb.com/images/media/meals/',
@@ -272,6 +311,129 @@ const PRODUCT_PHOTOS={
   'skyr':CENO+'2025/12/jogurt-pilos-skyr-natur-500g-6948fec9c152a.png',
   'pileće grudi':CENO+'2023/11/pileci-file-1kg-65553a8e4361d.jpeg'
 };
+// Lidl Srbija items for "Add item": name | pack | unit | photo (Lidl file id, or @ for a Cenoteka file)
+const LIDL_ITEMS=new Map(`bundeva sečena|1|kg|0d29eaec9f164cbf815ebcb4b26c8e19
+nar|1|kom|7c4d752c48194bf696eb56ba753ae905
+pomorandže za ceđenje|2|kg|803b622bd31c4a8dae91448c865b297f
+zelene jabuke|1|kg|effcec410a644318991bd929b45023c8
+kaki|1|kg|eb94892f74e04828b3286b8813fc5d27
+kivi|1|kg|83059652fcbb480991116f4ce9072d00
+krastavac|1|kom|cd0e99f4f4fc4668b30649aa7be41e8d
+celer rebraš|500|g|8417ad931655410290960904d2aa4b19
+pomorandže|1|kg|@2023/11/pomorandza-1kg-655523bfa7f77.jpeg
+banane|1|kg|@2023/11/banane-1kg-6555238a02ff8.jpeg
+jabuke ajdared|1|kg|@2023/11/jabuke-ajdared-1kg-65552397cfde3.jpeg
+avokado|1|kom|@2023/11/avokado-1kom-6555812077fed.jpeg
+mozzarella|125|g|521e08b7903a48e5903da18a7c66e9bb
+mozzarella za pizzu|400|g|15cf7c8f510443be8e4f32990367caa3
+mini mozzarella|125|g|2451257ac9044b3482fcfc24a589044b
+maslac deluxe|250|g|60c9f44a7f9e4ace97343c97d3d75c2d
+maslac Moja kravica|2|kom|45fc0e8939724f87aebb50fdb32483eb
+gorgonzola|200|g|9bd370b2add44191a042d02c7b1cb0bb
+adriatikos beli sir|550|g|c37898652e444cd1b3fec7422f46a619
+trapist listići|125|g|5cb12a48b67e4af785ac2cc440f14224
+carski sir|150|g|1267c3896eb14b7991dcbabe67c7083f
+sirni namaz|200|g|3822415a9ada46fc8879f353ac1d3499
+camembert|120|g|8a6d5ed75d6e4249b6b7d9902a1d2733
+proteinski puding|200|g|f04711f1df3643a0b9d181f268be9f85
+kiselo mleko|700|g|fab3bed813064302984cffb90030f6fa
+šumadijski sir XXL|1|kg|b0d515508ee749759a4d3d0341f48aa5
+šumadijski zreli sir|500|g|b053a9aef4d34283b939079a921f8395
+šumadijski mladi sir|500|g|4cbf3982988d4a6ca93921b8fa2169d4
+dugotrajno mleko|1.5|l|557f73a78b7c4f4e9f4d812b218d8fef
+čokoladno mleko|1.5|l|e4476799cdba456aa7a9097fc70e5d9a
+jogurt XXL|2|kg|7f9c2dbb842d40699819ed9421d81c69
+gusti jogurt|1|kg|5cb184d6396445dca2e19d5370b202f9
+margarin|500|g|59ad451bf0e94defacec3930b03bb7c2
+puding|40|g|bec4aae2ac0f4539b16914c4ff4f032e
+mileram|700|g|e223b7fbad7a4fb7a152697a6a610286
+kondenzovano mleko|340|g|8f5b6478ecee4a65ae80bd15248b8fc6
+pita sa sirom|900|g|584dbbdca0ed45a784844f3908d2f0c5
+jogurt ayran|180|g|@2026/02/jogurt-pilos-ayran-2-2-mm-180g-698f92ebe7623.png
+kroasani|5|kom|194c2c66ce9240419a88f668a911263f
+ciabatta|300|g|e74482f6f6e24bd1aa3bd04eefd98bd5
+kokos donut|1|kom|8e5c485c70024ee5a3cada88d8d912b3
+kroasani sa kakao kremom|1|kg|89e0ef2d82e2404db4ecac584690cc39
+nutella muffin|1|kom|a6c7eea09aa24a2b82f1300fba84b717
+mini ćurosi|210|g|695e05b23e4b4cd5b7c7ac22e551878a
+lava kolač|2|kom|379ab3acd14940be9f4e09b86785f4c4
+baget|175|g|cf0bc116e48244089db78f13753b3bf7
+čokolada za kuvanje|200|g|3ac36639d8a64c6981df4de93b50b73f
+čokoladne kapljice|250|g|e6c2ec33830c419cb7176f3bf16f0730
+punjene čeri papričice|300|g|4628e488ff8f4a0f8b8d2b5472e4567d
+rižoto na italijanski način|300|g|65129ec7eec4453d871e26651ed0b01d
+ajvar|350|g|5286ecb2fa7541f386429f8205ce83ec
+beluga sočivo|500|g|6b4d6c05cfb0471da74e823c65b3ac1c
+zelene masline|720|ml|b7b6243e1a77423cbe86b9e421d78d29
+supa od paradajza|70|g|2c1549d909b54c28b4a1377101cc4ae0
+cvekla|720|ml|@2025/12/cvekla-freshona-720ml-69491bc04f78b.png
+kompot višnja|720|ml|@2026/01/kompot-visnja-freshona-720ml-69792de1938f9.png
+krastavci kiseli|720|ml|@2026/01/krastavci-freshona-ii-klasa-720ml-6979332503eb9.webp
+šareni pasulj u konzervi|425|g|@2026/01/pasulj-freshona-sareni-sterilisani-425g-6979228b99915.jpeg
+pesto sos|190|g|409caf034a214cc4996ae2906366c29e
+paradajz sos za paste|350|g|ac8e9993712544e0bb55085dbadba4ef
+sos za grill|1|flaša|d4b0897324b24c328d3e23fbbfc7c462
+ulje semena bundeve|250|ml|beb12fd7991743de9e67040c7f908544
+majonez|1|kg|e87f6774fe6e4493957e08a2295c6d61
+file lososa|500|g|2dd2bd14015d41ed8c9ffb9d82843e13
+dimljeni losos|100|g|359f484b3a274509a8dcc1f3def13518
+sushi box|1|pakovanje|649cbc781c864504a988b68dc07c5575
+nutella|1|kg|4d35f0949f0649eba227e7138d177a4c
+krem od pistaća i lešnika|190|g|09f70b8e014e40dca68ccfa6063327b1
+panirani riblji štapići|450|g|46bc95c8d07e418498441908e18d94db
+kriške krompira|750|g|586efe4818dc444b8152e60636ff61a9
+kroketi od krompira|600|g|474df367d98a4fdfaef4f2cf01ed077f
+moči sladoled|1|pakovanje|a1ddca97adaa403380dd9162fa08e2a1
+sladoled od pistaća|200|g|51241fbcb94f46c6acaadadb6d8b9c0f
+zamrznuto voće miks|400|g|@2026/01/freshona-vocni-miks-400g-697b8402057ec.webp
+zamrznute višnje|750|g|@2026/01/freshona-visnja-bez-kostice-750g-6979f6767c427.jpeg
+rolnice sa višnjom|800|g|289f2e627f7044e3a761cc45877d587a
+čajni keksići|600|g|521069b04a294973b16e0abd1f74e6c8
+spekulas keks|600|g|d4d3044d34a64e46a7bf1dfc3791dc90
+spekulas krem|400|g|9d079595ccc34a199587c7265faa17cf
+cantuccini keks|200|g|0d4897c254cb4eb89e853808605c7ed3
+tuc krekeri|100|g|d54144079feb4a7aa90a0c693337ed3c
+mozart praline|200|g|0b4b2e71ed2945c3a1cd446d3da596d7
+negazirana voda|1|pakovanje|4ba05e7f0ed14e5e8aa386ff1ef8fb60
+gazirana voda|1|pakovanje|5bed27a1fdce4005a6a17cd5c1cd78c2
+nektar od pomorandže|2|l|45d9231548b641b7b9df7c8bbae78312
+sok od jabuke|1.5|l|e64e844938e04b4287592d89612e53ac
+sok od pomorandže|200|ml|c92b5f7b65434484a210cd583975ccd5
+ledeni čaj|1.5|l|e254a7e0f4b34653a762bba4cef8c70c
+coca-cola limenke|4|kom|a609602fa47d4db7b16c8391e7e2496a
+schweppes|1.25|l|244f0adf2e114b7abd48be43badc61f3
+schweppes bitter lemon|330|ml|9f771330d27449e58bd09ee17578c3c9
+kafa u zrnu|500|g|45f8b70bd21e4507bfe83d899769fc5b
+kafa XXL|600|g|98de2a0285a2462aa5263970d471fbf4
+mlevena kafa Bonito|200|g|fa9b82b2aa364f04b85f1b6c25877c4f
+kapsule za kafu|10|kom|cafa02e5ae6f4d1995a5357d9afaa286
+čaj|20|kesica|e22a5746f4ca4c19afade688115d7123
+topla čokolada|250|g|6cbba2c6d9e746cbac214adeac04dc84
+led kocke|2|kg|2c079b1668b44a19b76786b166e2a988
+toaletni papir|10|rolni|5a9338e3a07647e29ac14b0d0a6cfe4d
+omekšivač|1.55|l|104e0813e1454629ae2274e7f1f2dfa3
+deterdžent za veš|3.75|kg|56fbf52e0c244992981adfd5eeea8d9f
+sredstvo za fleke|750|g|f4464515877847d296d5cf9fb5940cfe
+perle za veš|735|g|9affa53d96d64bd595f7cc0e35b69ae2
+kapsule za sudove|1|pakovanje|809a9dbc122c42ddaddbdc3476e0a768
+sredstvo za podove|1|l|a9a840f5e2b447cfa6d6977d86a26b58
+pasta za zube|125|ml|63fd84c7f36842a0b9ff5d3b4f075a50
+četkice za zube|3|kom|0b3afae50aa446bea8796e6229d90d36
+dezodorans|150|ml|b8363b4a04e04b2194574ffd3dd8d96e
+šampon za kosu|400|ml|a5bfe73dec794f5798bd4cad48cefa0f
+mleko za telo|625|ml|16285599a3a44eb9996edce08e1f44b2
+tečni sapun|300|ml|d98f14c565e7453d860a09e6a4986d74
+mortadela|150|g|f6532b423c4742dea120639f62abed01
+stišnjena šunka|330|g|ce9582cb8903479dafcc6e557f245562
+šumadijska salama|300|g|2fb7abe428ee466db7bd874bf80bc686
+fuet kobasica|150|g|cb4ab938f04a4890980de3c7557d3334
+ribeye|1|kg|b308de6fa31041a6838db2f3f07c9f37
+ramstek|1|kg|dbd6d7e8e32649aeaa1f524035d56369
+t-bone steak|600|g|bee05bdc2c9e4293b3cac4e41e23dfcf
+ćevapčići|1.2|kg|a586322aedcc41d8bc5d556c11c29517
+osobuco|500|g|d2f87e07f4f94362ac9ce8e1ebbeadd6
+svinjsko mleveno meso XXL|1|kg|01156975bb7242ea9094fc669626e363
+sveža slanina|1|kom|099f32e2ddae43fa89c4ba3182b13d3f`.split('\n').map(l=>{const [name,a,unit,p]=l.split('|');return[key(name),{name,amount:+a,unit,photo:p[0]==='@'?CENO+p.slice(1):LIDL+p+'.png'}]}));
 // Meals get a photo of the general dish: the first word match wins, so new and imported meals are covered too.
 const MEAL_PHOTOS=[
   [/kremast.*(piletin|testenin)/,DISH+'syqypv1486981727.jpg'], // Chicken Alfredo
@@ -367,7 +529,6 @@ The meal I want: `;
 /* ───────── STORAGE ───────── */
 const $=id=>document.getElementById(id);
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2);
-const key=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 let db, state, photos=new Map();   // photos: key -> object URL of my own photo
 
 const openDb=()=>new Promise((ok,no)=>{const r=indexedDB.open('meals-app',1);
@@ -406,17 +567,17 @@ function h(tag,props,...kids){const e=document.createElement(tag);
 const fmt=i=>[i.amount==null?'':i.amount.toLocaleString('sr-Latn-RS',{maximumFractionDigits:2,useGrouping:false}),i.unit].filter(Boolean).join(' ');
 function num(v){if(v==null||v==='')return null;const n=typeof v==='number'?v:parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>=0?n:null}
 
-function pic(photoKey,url,pack){
+function pic(photoKey,url,pack,lazy){
   const box=h('div',{className:'pic'},h('span',{},'No photo yet'));
   const mine=photos.get(photoKey),src=mine||url;
-  if(src){const img=h('img',{alt:'',decoding:'async',referrerPolicy:'no-referrer',className:!mine&&pack?'pack':''});
-    img.onload=()=>{img.classList.add('ok');box.firstChild.hidden=true;if(!mine)keep(url)};
-    img.onerror=()=>img.remove();
+  if(src){box.firstChild.hidden=true;const img=h('img',{alt:'',loading:lazy?'lazy':'eager',decoding:'async',referrerPolicy:'no-referrer',className:!mine&&pack?'pack':''});
+    img.onload=()=>{img.classList.add('ok');if(!mine)keep(url)};
+    img.onerror=()=>{img.remove();box.firstChild.hidden=false};
     img.src=src;box.append(img)}
   return box}
 const mealUrl=m=>m.photo&&!m.photo.startsWith(WIKI)?m.photo:(MEAL_PHOTOS.find(([r])=>r.test(key(m.name)))||[,''])[1];
 const mealPic=m=>pic('meal:'+m.id,mealUrl(m));
-const prodPic=n=>{const u=PRODUCT_PHOTOS[key(n)];return pic('prod:'+key(n),u,u&&!u.startsWith(WIKI))};
+const prodPic=(n,lazy)=>{const u=PRODUCT_PHOTOS[key(n)]||LIDL_ITEMS.get(key(n))?.photo;return pic('prod:'+key(n),u,u&&!u.startsWith(WIKI),lazy)};
 
 // Copy a web photo into the app's own storage once it has loaded, so it also shows offline.
 const kept=new Set();
@@ -455,8 +616,11 @@ function holdable(el,tap,hold){let timer,x,y,held=false;
   el.addEventListener('contextmenu',e=>{e.preventDefault();stop();if(!held){held=true;swallow=down;hold()}});
   el.addEventListener('click',()=>{if(held){held=false;return}tap()})}
 
+function day(t){const d=new Date(t),n=new Date(),o={day:'numeric',month:'short'};
+  if(d.toDateString()===n.toDateString())return'today';
+  if(d.getFullYear()!==n.getFullYear())o.year='numeric';return d.toLocaleDateString('en-GB',o)}
 function renderMeals(){
-  const tile=m=>{const t=h('button',{className:'tile',id:'m-'+m.id},mealPic(m),h('div',{className:'label'},h('span',{className:'n'},m.name)));
+  const tile=m=>{const t=h('button',{className:'tile',id:'m-'+m.id},mealPic(m),h('div',{className:'label'},h('span',{className:'n'},m.name),m.last?h('small',{className:'last'},'Last: '+day(m.last)):null));
     holdable(t,()=>addToShopping(m),()=>openEditor(m));return t};
   const slow=state.meals.filter(m=>m.slow);
   $('mealGrid').replaceChildren(...state.meals.filter(m=>!m.slow).map(tile));
@@ -465,28 +629,82 @@ function renderMeals(){
 function addToShopping(m){
   const add=m.ingredients.filter(i=>i.buy&&i.name.trim()).map(i=>({id:uid(),name:i.name,amount:i.amount,unit:i.unit,done:false}));
   if(!add.length)return toast('No Lidl ingredients in this meal. Hold it to edit.');
-  state.shop.push(...add);save();renderShop();
+  const before=m.last;m.last=Date.now();
+  state.shop.push(...add);touch();renderShop();renderMeals();
   const ids=new Set(add.map(i=>i.id));
-  toast(`${m.name}: ${add.length} ${add.length===1?'item':'items'} added`,()=>{state.shop=state.shop.filter(i=>!ids.has(i.id));save();renderShop();checkAllBought()})}
+  toast(`${m.name}: ${add.length} ${add.length===1?'item':'items'} added`,()=>{state.shop=state.shop.filter(i=>!ids.has(i.id));
+    const now=state.meals.find(x=>x.id===m.id);if(now)now.last=before;touch();renderShop();renderMeals();checkAllBought()})}
+
+const touch=()=>{state.shopAt=Date.now();save()};
+// Same product = one tile. Amounts are added up: 400 g + 1 kg = 1,4 kg, 1 konzerva + 1 konzerva = 2 konzerve.
+const PLURAL={konz:['konzerva','konzerve','konzervi'],flaš:['flaša','flaše','flaša'],tegl:['tegla','tegle','tegli'],kesi:['kesica','kesice','kesica'],
+  tuba:['tuba','tube','tuba'],tube:['tuba','tube','tuba'],glav:['glavica','glavice','glavica'],pako:['pakovanje','pakovanja','pakovanja'],veza:['veza','veze','veza'],veze:['veza','veze','veza']};
+function total(items){if(items.length===1)return fmt(items[0]);
+  const sums=new Map();
+  for(const i of items){if(i.amount==null)continue;const u=key(i.unit),p=PLURAL[u.slice(0,4)];
+    const [base,f]=u==='kg'?['g',1000]:u==='l'?['ml',1000]:[p?p[0]:u,1];sums.set(base,(sums.get(base)||0)+i.amount*f)}
+  return[...sums].map(([u,a])=>{
+    if((u==='g'||u==='ml')&&a>=1000)return fmt({amount:a/1000,unit:u==='g'?'kg':'l'});
+    const p=PLURAL[u.slice(0,4)];if(p){const t=a%10,h=a%100;u=t===1&&h!==11?p[0]:t>=2&&t<=4&&(h<12||h>14)?p[1]:p[2]}
+    return fmt({amount:a,unit:u})}).join(' + ')}
+function groups(){const g=new Map();
+  for(const i of state.shop){const k=(i.done?'1':'0')+key(i.name);g.has(k)?g.get(k).push(i):g.set(k,[i])}
+  return[...g.values()].sort((a,b)=>a[0].done-b[0].done)}   // bought ones go to the bottom
 
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.2 5.2L20 6.8"/></svg>';
-function renderShop(){
-  $('shopGrid').replaceChildren(...state.shop.map(i=>{
+let orderTimer;
+function renderShop(freshPhotos){clearTimeout(orderTimer);
+  const pics=new Map();if(freshPhotos!==true)for(const t of $('shopGrid').children)pics.set(t.dataset.name,t.firstChild);   // reuse, so photos don't flicker
+  const reuse=n=>{const p=pics.get(key(n));pics.delete(key(n));return p||prodPic(n)};
+  const old=new Map([...$('shopGrid').children].map(t=>[t.dataset.id,t.getBoundingClientRect()]));
+  $('shopGrid').replaceChildren(...groups().map(items=>{const {name,done}=items[0],a=total(items);
     const tick=h('div',{className:'tick'});tick.innerHTML=TICK;
-    const a=fmt(i);
-    const t=h('button',{className:'tile'+(i.done?' done':''),'aria-pressed':String(i.done)},prodPic(i.name),tick,
-      h('div',{className:'label'},h('span',{className:'n'},i.name),a?h('small',{},a):null));
+    const t=h('button',{className:'tile'+(done?' done':''),'aria-pressed':String(done)},reuse(name),tick,
+      items.length>1?h('div',{className:'qtyn'},String(items.length)):null,
+      h('div',{className:'label'},h('span',{className:'n'},name),a?h('small',{},a):null));
+    t.dataset.id=items[0].id;t.dataset.name=key(name);
     t.addEventListener('contextmenu',e=>e.preventDefault());
-    t.addEventListener('click',()=>{i.done=!i.done;t.classList.toggle('done',i.done);t.setAttribute('aria-pressed',String(i.done));save();counts();checkAllBought(i.id)});
-    return t}));counts()}
-function counts(){const n=state.shop.length,left=state.shop.filter(i=>!i.done).length;
-  $('shopEmpty').hidden=n>0;$('shopCount').textContent=n?`${n-left} of ${n} bought`:'';
+    t.addEventListener('click',()=>{const now=!items[0].done;for(const i of items)i.done=now;
+      t.classList.toggle('done',now);t.setAttribute('aria-pressed',String(now));touch();counts();
+      clearTimeout(orderTimer);orderTimer=setTimeout(renderShop,1000);   // wait for a pause, so tiles don't move while you tap
+      checkAllBought(new Set(items.map(i=>i.id)))});
+    return t}));
+  counts();
+  if(screen==='shopping'&&!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const t of $('shopGrid').children){
+    const o=old.get(t.dataset.id);if(!o)continue;const n=t.getBoundingClientRect(),x=o.left-n.left,y=o.top-n.top;
+    if(x||y)t.animate([{transform:`translate(${x}px,${y}px)`},{transform:'none'}],{duration:260,easing:'ease-out'})}}
+function counts(){const g=groups(),n=g.length,left=g.filter(i=>!i[0].done).length;
+  const at=state.shopAt?`Updated ${day(state.shopAt)}, ${new Date(state.shopAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}`:'';
+  $('shopEmpty').hidden=n>0;$('shopCount').textContent=[n?`${n-left} of ${n} bought`:'',at].filter(Boolean).join(' · ');
   $('badge').hidden=!left;$('badge').textContent=left}
 let clearTimer;
-function checkAllBought(lastId){clearTimeout(clearTimer);
+function checkAllBought(lastIds=new Set()){clearTimeout(clearTimer);
   const all=()=>state.shop.length&&state.shop.every(i=>i.done);
-  if(all())clearTimer=setTimeout(()=>{if(!all())return;const old=state.shop;state.shop=[];save();renderShop();scrollTo(0,0);
-    toast('All bought. List cleared.',()=>{state.shop=[...old.map(i=>i.id===lastId?{...i,done:false}:i),...state.shop];save();renderShop()})},650)}
+  if(all())clearTimer=setTimeout(()=>{if(!all())return;const old=state.shop;state.shop=[];touch();renderShop();scrollTo(0,0);
+    toast('All bought. List cleared.',()=>{state.shop=[...old.map(i=>lastIds.has(i.id)?{...i,done:false}:i),...state.shop];touch();renderShop()})},650)}
+
+/* ───────── ADD A LIDL ITEM ───────── */
+const plain=s=>key(s).replace(/đ/g,'dj').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function lidlItems(){const all=new Map(LIDL_ITEMS);
+  for(const m of state.meals)for(const i of m.ingredients)if(i.buy&&i.name.trim()&&!all.has(key(i.name)))all.set(key(i.name),{name:i.name,amount:null,unit:''});
+  return[...all.values()].sort((a,b)=>a.name.localeCompare(b.name,'sr-Latn'))}
+function renderFinder(){const words=plain($('findText').value).split(' ').filter(Boolean);
+  const hits=lidlItems().map(x=>({x,p:plain(x.name)})).filter(({p})=>words.every(w=>p.includes(w)))
+    .sort((a,b)=>words.length?b.p.startsWith(words[0])-a.p.startsWith(words[0]):0);
+  $('findList').replaceChildren(...hits.map(({x})=>{
+    const mine=()=>state.shop.filter(i=>!i.done&&key(i.name)===key(x.name)),step=h('div',{className:'step'}),size=fmt(x);
+    const draw=()=>{const n=mine().length;step.replaceChildren(...n?[
+        h('button',{type:'button','aria-label':'Remove one '+x.name,onclick:()=>{const l=mine().at(-1);state.shop=state.shop.filter(i=>i!==l);done()}},'−'),h('output',{},String(n))]:[],
+      h('button',{type:'button','aria-label':'Add '+x.name,onclick:()=>{state.shop.push({id:uid(),name:x.name,amount:x.amount,unit:x.unit,done:false});done()}},'+'))};
+    const done=()=>{touch();draw();renderShop()};draw();
+    return h('div',{className:'hit'},prodPic(x.name,true),h('div',{},h('b',{},x.name),size?h('small',{},size):null),step)}));
+  if(!hits.length)$('findList').append(h('p',{className:'empty'},h('b',{},'Not in the Lidl list'),'Try a shorter word, or the name used in one of your meals.'))}
+$('addItem').onclick=()=>{hideToast();$('findText').value='';renderFinder();$('finder').showModal();$('finder').scrollTop=0};
+$('findText').oninput=()=>{renderFinder();$('finder').scrollTop=0};
+$('findText').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('fiDone').onclick=()=>$('finder').close();
+$('finder').addEventListener('close',()=>checkAllBought());
+$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';setTheme(t);try{localStorage.setItem('theme',t)}catch{}};
 
 /* ───────── MEAL EDITOR (saves as you type) ───────── */
 let draft,isNew;
@@ -563,7 +781,7 @@ function openPhoto(k,note,done){commit();target={k,done};$('phNote').textContent
 $('phCamera').onclick=()=>{$('photoSheet').close();$('camera').click()};
 $('phGallery').onclick=()=>{$('photoSheet').close();$('gallery').click()};
 $('phCancel').onclick=()=>$('photoSheet').close();
-$('phRemove').onclick=async()=>{$('photoSheet').close();await setPhoto(target.k);target.done();renderShop()};
+$('phRemove').onclick=async()=>{$('photoSheet').close();await setPhoto(target.k);target.done();renderShop(true)};
 for(const id of ['camera','gallery'])$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let blob;
   try{const b=await createImageBitmap(f),s=Math.min(1,800/Math.max(b.width,b.height));
@@ -572,7 +790,7 @@ for(const id of ['camera','gallery'])$(id).onchange=async e=>{const f=e.target.f
     blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{}
   if(!blob)return toast('This photo could not be opened. Try another one.');
   try{await setPhoto(target.k,blob)}catch{return toast('Could not save. Is the phone storage full?')}
-  target.done();renderShop()};
+  target.done();renderShop(true)};
 
 /* ───────── IMPORT ───────── */
 function parseImport(text){
