@@ -1,5 +1,5 @@
 // Keeps the app and its photos available offline.
-const APP = 'meals-app-v5', PHOTOS = 'meals-photos';
+const APP = 'meals-app-v8', PHOTOS = 'meals-photos';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'];
 
 self.addEventListener('install', e => e.waitUntil(

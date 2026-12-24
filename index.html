@@ -37,6 +37,8 @@ h1{font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .btn.danger.solid{background:#a3161c;border-color:#a3161c;color:#fff}
 .actions .btn{flex:1;padding:0 8px}
 
+#slowSection{margin-top:30px}
+#slowSection h2{font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-.01em;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .tile{position:relative;display:flex;flex-direction:column;padding:0;border:0;border-radius:16px;overflow:hidden;
@@ -128,6 +130,7 @@ pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui
       <button class="btn" id="importMeal">Import meal</button>
     </div>
     <div class="grid" id="mealGrid"></div>
+    <div id="slowSection"><h2>Slow cooker</h2><div class="grid" id="slowGrid"></div></div>
   </section>
   <section id="shopping" hidden>
     <h1>Shopping</h1>
@@ -162,7 +165,7 @@ pre{margin:0;padding:12px;border-radius:12px;background:#e3e9e5;font:13px/1.5 ui
       <button class="btn wide" id="copyPrompt">Copy request for chat</button>
     </div>
     <div><h3>JSON format</h3><pre id="format"></pre>
-      <p class="hint">Only the name and ingredients are required. For several meals, put them in a list: [ {…}, {…} ]</p></div>
+      <p class="hint">Only the name and ingredients are required. Add "slowcooker": true to put a meal in the Slow cooker section. For several meals, put them in a list: [ {…}, {…} ]</p></div>
   </div>
 </dialog>
 
@@ -194,6 +197,17 @@ const LIDL='https://www.lidl.rs/assets/gcp', CENO='https://api.cenoteka.rs/uploa
   WIKI='https://commons.wikimedia.org/wiki/Special:FilePath/', wiki=f=>WIKI+encodeURIComponent(f)+'?width=500';
 // Product photos from Lidl Srbija, Cenoteka, KeepItFit, TheMealDB and Wikimedia Commons. Any product with the same name uses the same photo.
 const PRODUCT_PHOTOS={
+  'pasulj tetovac':CENO+'2026/01/pasulj-campo-largo-tetovac-1kg-696f425dd2ec7.jpeg',
+  'svinjsko meso':CENO+'2023/11/svinjski-but-bez-kostiju-1kg-65553a725ca15.jpeg',
+  'beli luk':DB+'garlic.png',
+  'pasirani paradajz':LIDL+'4789ce07a7d94157900125d8a1cd8b93.png',
+  'šargarepa':CENO+'2023/11/sargarepa-1kg-655522feca32c.jpeg',
+  'koncentrat paradajza':CENO+'2024/05/paradajz-sos-mutti-koncentrovani-u-tubi-130g-664a10ed0eb74.png',
+  'sušeni paradajz':LIDL+'1e990b0561bd4950b8d170400522c781.png',
+  'parmezan':LIDL+'94c227e9e32e472f835cee7e01f9920e.png',
+  'testenina':LIDL+'f7e06483030d4ab4bfd27626e67721b0.png',
+  'tunjevina':LIDL+'bcef2835b613432fa5a635c965ffbcb7.png',
+  'brokoli':LIDL+'c7adf2db2674491490a56316a4bd8f6e.png',
   'pileći karabatak':LIDL+'ab4e8353539f4966bd252fd628b988cb.png',
   'piletina':CENO+'2023/11/pileci-file-1kg-65553a8e4361d.jpeg',
   'crni luk':LIDL+'a815e1eca09b42e2abb60078d9ec961d.png',
@@ -240,7 +254,7 @@ const PRODUCT_PHOTOS={
   'burger sos':wiki('Thousand-Island-Dressing.jpg'),
   'brašno':CENO+'2023/11/brasno-danubius-t-500-1kg-65551d82c6ca1.jpeg',
   'kvasac':CENO+'2023/11/suvi-kvasac-c-10g-65551e856113a.jpeg',
-  'crni pasulj':wiki('Black beans (1126084559).jpg'),
+  'crni pasulj':'https://api.cenoteka.rs/uploads/cache/product_medium/uploads/2026/01/pasulj-el-tequito-crni-425ml-6971e28739efb.jpeg',
   'leblebije':CENO+'2026/01/freshona-leblebije-425ml-697b89935bbbb.webp',
   'kari začin':wiki('CurryPowder jar.jpg'),
   'paprike':wiki('Yellow, orange and red bell peppers.jpg'),
@@ -260,6 +274,8 @@ const PRODUCT_PHOTOS={
 };
 // Meals get a photo of the general dish: the first word match wins, so new and imported meals are covered too.
 const MEAL_PHOTOS=[
+  [/kremast.*(piletin|testenin)/,DISH+'syqypv1486981727.jpg'], // Chicken Alfredo
+  [/tunjevin.*testenin|testenin.*tunjevin/,DISH+'wvqpwt1468339226.jpg'], // Mediterranean pasta salad
   [/njok|gnocchi/,wiki('Flickr - cyclonebill - Gnocchi.jpg')], // Gnocchi
   [/burger sal|burger bowl|tako sal/,wiki("Taco salad at McLoone's Pier House.jpg")], // Taco salad
   [/burger|pljeskavic/,DISH+'44bzep1761848278.jpg'], // Burger
@@ -282,10 +298,14 @@ const MEAL_PHOTOS=[
   [/omlet/,DISH+'yvpuuy1511797244.jpg'], // French omelette
   [/stroganof/,DISH+'svprys1511176755.jpg'], // Beef stroganoff
   [/pil.*(riž|pirin)/,DISH+'wuyd2h1765655837.jpg'], // Chicken fried rice
+  [/pasulj|prebranac/,DISH+'wxuvuv1511299147.jpg'], // Pork cassoulet
 ];
 // Rough values per 100 g as bought: [kcal, protein, carbs, fat, grams per piece/pack].
 // For bottles and jars the grams are what one recipe uses, not the whole bottle.
 const FOOD={
+'pasulj tetovac':[335,22,60,1.5],'svinjsko meso':[150,21,0,7],'beli luk':[149,6.4,33,.5,{gla:50}],'pasirani paradajz':[35,1.5,6,.3],'šargarepa':[41,.9,9.6,.2],'koncentrat paradajza':[97,4.5,16,.5,{tub:130}],
+'sušeni paradajz':[210,5,12,14,{teg:110}],'parmezan':[400,33,0,29],
+'testenina':[355,12,72,1.4],'tunjevina':[110,25,0,1,{kon:100}],'brokoli':[34,2.8,7,.4],
 'pileće grudi':[110,23,0,1.5],'skyr':[63,11,4,.2],
 'njoke':[160,4,34,.6],'pileći karabatak':[140,13,0,9.5],'piletina':[140,20,0,6.5],'crni luk':[40,1.1,9,.1],'pavlaka za kuvanje':[206,3,3.6,20],
 'šampinjoni':[22,3.1,3.3,.3],'začin c':[0,0,0,0,0],'lepinjice':[270,9,49,4,{kom:80}],'pljeskavice':[230,17,2,17,{kom:120}],'šitake':[34,2.2,6.8,.5],
@@ -316,6 +336,9 @@ const STARTER=[
 ['☆ Kuskus i meso','mlevena junetina|800|g;leblebije|1|konzerva;paradajz sos|500|g;začini||;crni luk|200|g;kuskus|500|g;grčki jogurt|400|g'],
 ['☆ Kobasice i riža','kobasice|800|g;riža|450|g;crni luk|200|g;zamrznuto povrće|600|g;kokošja kocka|1|pakovanje']
 ];
+const SLOW=[
+['Pasulj sa svinjetinom','pasulj tetovac|1|kg;svinjsko meso|1|kg;crni luk|400|g;beli luk|1|glavica;šargarepa|300|g;pasirani paradajz|500|g;koncentrat paradajza|1|tuba;kokošja kocka|1|pakovanje',10]
+];
 const FORMAT=`{
   "name": "Piletina sa rižom",
   "servings": 6,
@@ -337,6 +360,7 @@ Rules:
 - "nutrition" is an estimate per serving, in kcal and grams.
 - "buy" is true for things to buy, false for ulje, so and biber.
 - 6 servings unless I say otherwise.
+- For a slow cooker meal only, also add "slowcooker": true next to "servings".
 
 The meal I want: `;
 
@@ -357,10 +381,9 @@ const loadPhotos=()=>new Promise((ok,no)=>{const r=db.transaction('photos').obje
   r.onsuccess=()=>{const c=r.result;if(!c)return ok();photos.set(c.key,URL.createObjectURL(c.value));c.continue()};r.onerror=()=>no(r.error)});
 const save=()=>put('kv','state',state).catch(()=>toast('Could not save. Is the phone storage full?'));
 
-function starterState(){
-  return {v:2,shop:[],meals:STARTER.map(([name,list])=>({id:uid(),name,photo:'',servings:6,nutrition:{},
-    ingredients:(list+';'+HOME).split(';').map(s=>{const [n,a,u,h]=s.split('|');return{id:uid(),name:n,amount:a?+a:null,unit:u||'',buy:h!=='home'}})}))};
-}
+const makeMeal=([name,list,servings],slow)=>({id:uid(),name,photo:'',servings:servings||6,slow,nutrition:{},
+  ingredients:(list+';'+HOME).split(';').map(s=>{const [n,a,u,h]=s.split('|');return{id:uid(),name:n,amount:a?+a:null,unit:u||'',buy:h!=='home'}})});
+function starterState(){return{v:3,shop:[],meals:[...STARTER.map(m=>makeMeal(m,false)),...SLOW.map(m=>makeMeal(m,true))]}}
 
 // One-time recipe changes for starter meals that are already saved on the phone. Everything else stays as edited.
 function updateStarters(){
@@ -373,6 +396,7 @@ function updateStarters(){
     if(k==='burrito'){drop('salsa');for(const i of m.ingredients)if(key(i.name)==='pavlaka')i.name='grčki jogurt'}
     if(k==='kari piletina'||k==='slatko-kisela piletina')for(const i of m.ingredients)if(key(i.name)==='piletina')i.name='pileće grudi'}
   state.v=2}
+function addSlowMeals(){state.meals.push(...SLOW.map(m=>makeMeal(m,true)));state.v=3}
 
 /* ───────── SMALL HELPERS ───────── */
 function h(tag,props,...kids){const e=document.createElement(tag);
@@ -432,9 +456,11 @@ function holdable(el,tap,hold){let timer,x,y,held=false;
   el.addEventListener('click',()=>{if(held){held=false;return}tap()})}
 
 function renderMeals(){
-  $('mealGrid').replaceChildren(...state.meals.map(m=>{
-    const t=h('button',{className:'tile'},mealPic(m),h('div',{className:'label'},h('span',{className:'n'},m.name)));
-    holdable(t,()=>addToShopping(m),()=>openEditor(m));return t}))}
+  const tile=m=>{const t=h('button',{className:'tile',id:'m-'+m.id},mealPic(m),h('div',{className:'label'},h('span',{className:'n'},m.name)));
+    holdable(t,()=>addToShopping(m),()=>openEditor(m));return t};
+  const slow=state.meals.filter(m=>m.slow);
+  $('mealGrid').replaceChildren(...state.meals.filter(m=>!m.slow).map(tile));
+  $('slowGrid').replaceChildren(...slow.map(tile));$('slowSection').hidden=!slow.length}
 
 function addToShopping(m){
   const add=m.ingredients.filter(i=>i.buy&&i.name.trim()).map(i=>({id:uid(),name:i.name,amount:i.amount,unit:i.unit,done:false}));
@@ -516,7 +542,8 @@ function renderEditor(){
   $('edBody').replaceChildren(
     h('div',{className:'head'},mealPhoto,h('div',{className:'stack'},
       h('label',{className:'f'},'Meal name',h('input',{type:'text',value:draft.name,oninput:e=>{draft.name=e.target.value;commit()}})),
-      h('label',{className:'f'},'Servings',h('input',{type:'text',inputMode:'numeric',value:draft.servings,oninput:e=>{const n=num(e.target.value);if(n){draft.servings=n;changed()}}})))),
+      h('label',{className:'f'},'Servings',h('input',{type:'text',inputMode:'numeric',value:draft.servings,oninput:e=>{const n=num(e.target.value);if(n){draft.servings=n;changed()}}})),
+      h('label',{className:'sw'},h('input',{type:'checkbox',checked:!!draft.slow,onchange:e=>{draft.slow=e.target.checked;commit()}}),'Slow cooker'))),
     h('div',{},h('h3',{},'Nutrition per serving'),nut,hint),
     h('div',{},h('h3',{},'Ingredients'),list,
       h('button',{className:'btn wide',type:'button',onclick:()=>{const i=blank();draft.ingredients.push(i);const r=row(i);list.append(r);r.querySelector('input').focus()}},'Add ingredient')),
@@ -560,7 +587,7 @@ function parseImport(text){
     if(!m||typeof m.name!=='string'||!m.name.trim())throw Error(who+'"name" is missing.');
     if(!Array.isArray(m.ingredients)||!m.ingredients.length)throw Error(who+'"ingredients" is missing or empty.');
     const nutrition={};for(const [k] of NUT){const v=num(m.nutrition?.[k]);if(v!=null)nutrition[k]=v}
-    return{id:uid(),name:m.name.trim(),photo:/^https:\/\//.test(m.photo)?m.photo:'',servings:num(m.servings)||6,nutrition,
+    return{id:uid(),name:m.name.trim(),photo:/^https:\/\//.test(m.photo)?m.photo:'',servings:num(m.servings)||6,slow:m.slowcooker===true,nutrition,
       ingredients:m.ingredients.map((i,x)=>{
         if(!i||typeof i.name!=='string'||!i.name.trim())throw Error(`${who}ingredient ${x+1} has no "name".`);
         return{id:uid(),name:i.name.trim(),amount:num(i.amount),unit:i.unit==null?'':String(i.unit).trim(),buy:i.buy!==false}})}})}
@@ -569,7 +596,7 @@ $('imClose').onclick=()=>$('importer').close();
 $('importGo').onclick=()=>{let ms;try{ms=parseImport($('importText').value)}catch(e){$('importError').textContent=e.message;$('importError').hidden=false;return}
   state.meals.push(...ms);save();renderMeals();$('importer').close();
   toast(ms.length===1?`${ms[0].name} imported`:`${ms.length} meals imported`);
-  $('mealGrid').lastElementChild.scrollIntoView({block:'center'})};
+  $('m-'+ms.at(-1).id).scrollIntoView({block:'center'})};
 $('format').textContent=FORMAT;
 $('copyPrompt').onclick=async()=>{try{await navigator.clipboard.writeText(PROMPT);toast('Copied. Paste it into a chat.')}catch{toast('Copying is blocked. Select the format below instead.')}};
 
@@ -581,7 +608,7 @@ $('tabShopping').onclick=()=>show('shopping');
   try{db=await openDb();state=await get('kv','state');await loadPhotos()}
   catch{document.querySelector('main').textContent='The app cannot save data in this browser. Open it in normal Chrome, not in an incognito tab.';return}
   if(!state){state=starterState();await save()}
-  else if(!(state.v>=2)){updateStarters();await save()}
+  else if(!(state.v>=3)){if(!(state.v>=2))updateStarters();addSlowMeals();await save()}
   if(state.shop.length&&state.shop.every(i=>i.done)){state.shop=[];save()}
   renderMeals();renderShop();
   navigator.storage?.persist?.();

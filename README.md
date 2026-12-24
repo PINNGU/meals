@@ -29,7 +29,7 @@ Clearing Chrome's site data for this address deletes your meals and photos.
 }
 ```
 
-Only `name` and `ingredients` are required. `nutrition` is per serving. Optional: `"photo": "https://..."`.
+Only `name` and `ingredients` are required. `nutrition` is per serving. Add `"slowcooker": true` to put a meal in the Slow cooker section. Optional: `"photo": "https://..."`.
 For several meals use a list: `[ {...}, {...} ]`.
 
 ## Photo sources
@@ -38,6 +38,17 @@ Photos are linked for personal use and belong to their owners: lidl.rs, cenoteka
 
 | In the app | Source | File |
 |---|---|---|
+| pasulj tetovac | Cenoteka | 2026/01/pasulj-campo-largo-tetovac-1kg-696f425dd2ec7.jpeg |
+| svinjsko meso | Cenoteka | 2023/11/svinjski-but-bez-kostiju-1kg-65553a725ca15.jpeg |
+| beli luk | TheMealDB | garlic.png |
+| pasirani paradajz | Lidl | 4789ce07a7d94157900125d8a1cd8b93.png |
+| šargarepa | Cenoteka | 2023/11/sargarepa-1kg-655522feca32c.jpeg |
+| koncentrat paradajza | Cenoteka | 2024/05/paradajz-sos-mutti-koncentrovani-u-tubi-130g-664a10ed0eb74.png |
+| sušeni paradajz | Lidl | 1e990b0561bd4950b8d170400522c781.png |
+| parmezan | Lidl | 94c227e9e32e472f835cee7e01f9920e.png |
+| testenina | Lidl | f7e06483030d4ab4bfd27626e67721b0.png |
+| tunjevina | Lidl | bcef2835b613432fa5a635c965ffbcb7.png |
+| brokoli | Lidl | c7adf2db2674491490a56316a4bd8f6e.png |
 | pileći karabatak | Lidl | ab4e8353539f4966bd252fd628b988cb.png |
 | piletina | Cenoteka | 2023/11/pileci-file-1kg-65553a8e4361d.jpeg |
 | crni luk | Lidl | a815e1eca09b42e2abb60078d9ec961d.png |
@@ -84,7 +95,7 @@ Photos are linked for personal use and belong to their owners: lidl.rs, cenoteka
 | burger sos | Wikimedia Commons | Thousand-Island-Dressing.jpg |
 | brašno | Cenoteka | 2023/11/brasno-danubius-t-500-1kg-65551d82c6ca1.jpeg |
 | kvasac | Cenoteka | 2023/11/suvi-kvasac-c-10g-65551e856113a.jpeg |
-| crni pasulj | Wikimedia Commons | Black beans (1126084559).jpg |
+| crni pasulj | Cenoteka | https://api.cenoteka.rs/uploads/cache/product_medium/uploads/2026/01/pasulj-el-tequito-crni-425ml-6971e28739efb.jpeg |
 | leblebije | Cenoteka | 2026/01/freshona-leblebije-425ml-697b89935bbbb.webp |
 | kari začin | Wikimedia Commons | CurryPowder jar.jpg |
 | paprike | Wikimedia Commons | Yellow, orange and red bell peppers.jpg |
@@ -106,6 +117,8 @@ Meals are matched by dish type:
 
 | Dish shown | Source | File |
 |---|---|---|
+| Chicken Alfredo | TheMealDB | syqypv1486981727.jpg |
+| Mediterranean pasta salad | TheMealDB | wvqpwt1468339226.jpg |
 | Gnocchi | Wikimedia Commons | Flickr - cyclonebill - Gnocchi.jpg |
 | Taco salad | Wikimedia Commons | Taco salad at McLoone's Pier House.jpg |
 | Burger | TheMealDB | 44bzep1761848278.jpg |
@@ -128,3 +141,4 @@ Meals are matched by dish type:
 | French omelette | TheMealDB | yvpuuy1511797244.jpg |
 | Beef stroganoff | TheMealDB | svprys1511176755.jpg |
 | Chicken fried rice | TheMealDB | wuyd2h1765655837.jpg |
+| Pork cassoulet | TheMealDB | wxuvuv1511299147.jpg |
